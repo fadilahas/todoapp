@@ -220,10 +220,94 @@ button, input, textarea, select {
   padding: 1px 6px;
 }
 
-.new-list-wrap {
+/* Save & New List Controls */
+.sidebar-footer {
   border-top: 1px solid var(--border);
   padding-top: 8px;
   margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.save-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.save-file-btn {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface-hover);
+  color: var(--text);
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.save-file-btn:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.save-file-btn.synced {
+  border-color: rgba(22, 163, 74, 0.45);
+  background: rgba(22, 163, 74, 0.08);
+}
+
+.save-text-wrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.save-main-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}
+
+.save-sub-label {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.save-file-btn.synced .save-sub-label {
+  color: var(--success);
+  font-weight: 500;
+}
+
+.open-file-btn {
+  border: 1px solid var(--border);
+  background: var(--surface-hover);
+  color: var(--muted);
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.open-file-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-soft);
 }
 
 .new-list-btn {
@@ -819,6 +903,31 @@ h1 {
   background: rgba(220, 38, 38, 0.1);
 }
 
+/* Toast Notification */
+.toast {
+  position: fixed;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 20px);
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: #1f2937;
+  color: #fff;
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+  z-index: 90;
+  white-space: nowrap;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
 .backdrop {
   display: none;
   position: fixed;
@@ -880,7 +989,21 @@ h1 {
 
     <nav id="nav" class="nav" aria-label="Daftar tugas"></nav>
 
-    <div class="new-list-wrap">
+    <div class="sidebar-footer">
+      <!-- Tombol Save & Auto-Save ke Google Drive / Lokasi Pilihan -->
+      <div class="save-row">
+        <button id="saveFileBtn" class="save-file-btn" type="button" title="Pilih lokasi simpan (mis. Google Drive) untuk Auto-Save">
+          <span id="saveIcon">💾</span>
+          <span class="save-text-wrap">
+            <span id="saveMainLabel" class="save-main-label">Simpan ke File</span>
+            <span id="saveSubLabel" class="save-sub-label">Pilih folder Google Drive / Lokal</span>
+          </span>
+        </button>
+        <button id="openFileBtn" class="open-file-btn" type="button" title="Buka file cadangan yang sudah ada" aria-label="Buka file cadangan">📂</button>
+        <input id="fallbackFileInput" type="file" accept=".json,application/json" hidden />
+      </div>
+
+      <!-- Tombol Daftar Baru -->
       <button id="newListBtn" class="new-list-btn" type="button">
         <span>＋</span>
         <span>Daftar baru</span>
@@ -989,8 +1112,10 @@ h1 {
   </aside>
 </div>
 
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
 <script>
-const STORAGE_KEY = "microsoft-todo-app-v3";
+const STORAGE_KEY = "microsoft-todo-app-v4";
 const LIST_COLORS = ["#2564cf", "#0d9488", "#7c3aed", "#db2777", "#d97706", "#059669"];
 
 const els = {
@@ -999,6 +1124,12 @@ const els = {
   backdrop: document.getElementById("backdrop"),
   nav: document.getElementById("nav"),
   themeBtn: document.getElementById("themeBtn"),
+  saveFileBtn: document.getElementById("saveFileBtn"),
+  saveIcon: document.getElementById("saveIcon"),
+  saveMainLabel: document.getElementById("saveMainLabel"),
+  saveSubLabel: document.getElementById("saveSubLabel"),
+  openFileBtn: document.getElementById("openFileBtn"),
+  fallbackFileInput: document.getElementById("fallbackFileInput"),
   newListBtn: document.getElementById("newListBtn"),
   newListForm: document.getElementById("newListForm"),
   newListInput: document.getElementById("newListInput"),
@@ -1032,13 +1163,164 @@ const els = {
   detailListSelect: document.getElementById("detailListSelect"),
   detailNoteInput: document.getElementById("detailNoteInput"),
   detailCreatedText: document.getElementById("detailCreatedText"),
-  detailDeleteBtn: document.getElementById("detailDeleteBtn")
+  detailDeleteBtn: document.getElementById("detailDeleteBtn"),
+  toast: document.getElementById("toast")
 };
 
 let drag = null;
 let showCompleted = false;
 let selectedTaskId = null;
 let draft = { myDay: false, dueToday: false, important: false };
+
+// State untuk File System Access API (Auto-Save langsung menimpa file)
+let activeFileHandle = null;
+let writeQueue = Promise.resolve();
+let toastTimer = null;
+
+function showToast(msg) {
+  els.toast.textContent = msg;
+  els.toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    els.toast.classList.remove("show");
+  }, 2600);
+}
+
+function updateSaveIndicator(statusText) {
+  if (activeFileHandle) {
+    els.saveFileBtn.classList.add("synced");
+    els.saveIcon.textContent = "✅";
+    els.saveMainLabel.textContent = activeFileHandle.name;
+    els.saveSubLabel.textContent = statusText || "● Auto-Save Aktif";
+  } else {
+    els.saveFileBtn.classList.remove("synced");
+    els.saveIcon.textContent = "💾";
+    els.saveMainLabel.textContent = "Simpan ke File";
+    els.saveSubLabel.textContent = "Pilih folder Google Drive / Lokal";
+  }
+}
+
+async function writeToConnectedFile() {
+  if (!activeFileHandle) return;
+  updateSaveIndicator("Menyimpan...");
+  writeQueue = writeQueue.then(async () => {
+    try {
+      const writable = await activeFileHandle.createWritable();
+      await writable.write(JSON.stringify(state, null, 2));
+      await writable.close();
+      const timeStr = new Intl.DateTimeFormat("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(new Date());
+      updateSaveIndicator(`● Tersimpan ${timeStr}`);
+    } catch (err) {
+      console.warn("Gagal auto-save ke file:", err);
+      updateSaveIndicator("⚠ Klik untuk hubungkan ulang");
+    }
+  });
+}
+
+async function handleSaveToFileClick() {
+  if ("showSaveFilePicker" in window) {
+    try {
+      const handle = await window.showSaveFilePicker({
+        suggestedName: "todo-data.json",
+        types: [{
+          description: "To Do Backup JSON",
+          accept: { "application/json": [".json"] }
+        }]
+      });
+      activeFileHandle = handle;
+      await writeToConnectedFile();
+      showToast(`Auto-Save aktif ke "${handle.name}"`);
+    } catch (err) {
+      if (err.name !== "AbortError") {
+        showToast("Gagal memilih lokasi penyimpanan.");
+      }
+    }
+  } else {
+    // Fallback untuk browser (seperti Safari iPad) yang belum mendukung showSaveFilePicker
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "todo-data.json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast("File diunduh (pilih Simpan ke Google Drive di menu unduhan).");
+  }
+}
+
+function applyImportedState(parsed) {
+  if (!parsed || !Array.isArray(parsed.tasks)) {
+    showToast("Format file tidak valid.");
+    return false;
+  }
+  state = {
+    tasks: parsed.tasks.map(t => ({
+      id: t.id || uid(),
+      title: String(t.title || ""),
+      completed: Boolean(t.completed),
+      important: Boolean(t.important),
+      myDay: Boolean(t.myDay),
+      dueDate: t.dueDate || "",
+      note: t.note || "",
+      listId: t.listId || "tasks",
+      createdAt: t.createdAt || Date.now()
+    })),
+    lists: Array.isArray(parsed.lists) && parsed.lists.length ? parsed.lists : [{ id: "tasks", name: "Tasks", color: "#2564cf" }],
+    view: typeof parsed.view === "string" ? parsed.view : "myday",
+    dark: Boolean(parsed.dark)
+  };
+  selectedTaskId = null;
+  applyTheme();
+  resetDraftForView();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  render();
+  return true;
+}
+
+async function handleOpenFileClick() {
+  if ("showOpenFilePicker" in window) {
+    try {
+      const [handle] = await window.showOpenFilePicker({
+        types: [{
+          description: "To Do Backup JSON",
+          accept: { "application/json": [".json"] }
+        }],
+        multiple: false
+      });
+      const file = await handle.getFile();
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      if (applyImportedState(parsed)) {
+        activeFileHandle = handle;
+        updateSaveIndicator("● Auto-Save Aktif");
+        showToast(`Dimuat & Auto-Save terhubung ke "${handle.name}"`);
+      }
+    } catch (err) {
+      if (err.name !== "AbortError") {
+        showToast("Gagal membuka file.");
+      }
+    }
+  } else {
+    els.fallbackFileInput.click();
+  }
+}
+
+els.fallbackFileInput.addEventListener("change", async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const text = await file.text();
+    const parsed = JSON.parse(text);
+    if (applyImportedState(parsed)) {
+      showToast(`Data berhasil dimuat dari "${file.name}"`);
+    }
+  } catch (_) {
+    showToast("File JSON rusak atau tidak valid.");
+  }
+  els.fallbackFileInput.value = "";
+});
 
 function todayIso() {
   const d = new Date();
@@ -1094,7 +1376,7 @@ function defaultState() {
       },
       {
         id: uid(),
-        title: "Ketuk tugas untuk menambahkan catatan atau tenggat waktu",
+        title: "Klik 'Simpan ke File' di sidebar untuk mengaktifkan Auto-Save Google Drive",
         completed: false,
         important: false,
         myDay: true,
@@ -1148,7 +1430,10 @@ function saveState() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch (e) {
-    console.warn("Gagal menyimpan data:", e);
+    console.warn("Gagal menyimpan ke localStorage:", e);
+  }
+  if (activeFileHandle) {
+    writeToConnectedFile();
   }
 }
 
@@ -1473,6 +1758,9 @@ function closeSidebar() {
 }
 
 /* Event Listeners */
+els.saveFileBtn.addEventListener("click", handleSaveToFileClick);
+els.openFileBtn.addEventListener("click", handleOpenFileClick);
+
 els.taskInput.addEventListener("focus", () => {
   els.addMeta.hidden = false;
   resetDraftForView();
@@ -1526,7 +1814,7 @@ els.completedToggle.addEventListener("click", () => {
   renderTasks();
 });
 
-/* Swipe Gestures (Tahan Bug & Responsif) */
+/* Swipe Gestures */
 function setupSwipe(container) {
   container.addEventListener("pointerdown", e => {
     const card = e.target.closest(".task-card");
@@ -1741,6 +2029,7 @@ document.addEventListener("keydown", e => {
 
 applyTheme();
 resetDraftForView();
+updateSaveIndicator();
 render();
 
 if ("serviceWorker" in navigator) {
