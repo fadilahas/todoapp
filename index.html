@@ -7,11 +7,11 @@
 <meta name="description" content="A clean, focused task manager for daily planning and productivity." />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<meta name="apple-mobile-web-app-title" content="To Do PWA" />
+<meta name="apple-mobile-web-app-title" content="Cloning Todo" />
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%232564cf'/%3E%3Cpath d='M152 266l68 68 144-144' stroke='%23ffffff' stroke-width='46' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%232564cf'/%3E%3Cpath d='M152 266l68 68 144-144' stroke='%23ffffff' stroke-width='46' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
-<title>To Do PWA</title>
+<title>Cloning Todo</title>
 <style>
 :root {
   --bg: #f3f4f6;
@@ -948,7 +948,7 @@ h1 {
   background: rgba(220, 38, 38, 0.1);
 }
 
-/* App Menu & Settings Modal (Triggered by clicking "To Do PWA") */
+/* App Menu & Settings Modal */
 .modal {
   position: fixed;
   inset: 0;
@@ -1252,7 +1252,7 @@ h1 {
     <div class="sidebar-head">
       <button id="brandMenuBtn" class="brand-btn" type="button" aria-haspopup="dialog" title="App settings, theme, backup & version">
         <span class="brand-mark">✓</span>
-        <span>To Do PWA</span>
+        <span>Cloning Todo</span>
         <span class="brand-caret">▾</span>
       </button>
       <button id="themeBtn" class="icon-btn" type="button" aria-label="Toggle dark mode" title="Toggle theme">🌙</button>
@@ -1395,7 +1395,7 @@ h1 {
       <div class="modal-brand">
         <span class="brand-mark">✓</span>
         <div>
-          <h2 id="modalAppTitle">To Do PWA</h2>
+          <h2 id="modalAppTitle">Cloning Todo</h2>
           <p class="modal-version">Version 2.1.0 · Offline-Ready PWA</p>
         </div>
       </div>
@@ -1462,7 +1462,7 @@ h1 {
 
 <script>
 const APP_VERSION = "2.1.0";
-const STORAGE_KEY = "microsoft-todo-pwa-en-v1";
+const STORAGE_KEY = "cloning-todo-storage-v1";
 const LIST_COLORS = ["#2564cf", "#0d9488", "#7c3aed", "#db2777", "#d97706", "#059669"];
 const THEME_COLORS = [
   { name: "Cobalt Blue", hex: "#2564cf" },
@@ -1598,21 +1598,21 @@ function downloadBackupSnapshot() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `todo-backup-${dateStamp}.json`;
+  a.download = `cloning-todo-backup-${dateStamp}.json`;
   document.body.appendChild(a);
   a.click();
   a.remove();
   URL.revokeObjectURL(url);
-  showToast(`Backup downloaded: todo-backup-${dateStamp}.json`);
+  showToast(`Backup downloaded: cloning-todo-backup-${dateStamp}.json`);
 }
 
 async function handleSaveToFileClick() {
   if ("showSaveFilePicker" in window) {
     try {
       const handle = await window.showSaveFilePicker({
-        suggestedName: "todo-data.json",
+        suggestedName: "cloning-todo-data.json",
         types: [{
-          description: "To Do Data JSON",
+          description: "Cloning Todo Data JSON",
           accept: { "application/json": [".json"] }
         }]
       });
@@ -1664,7 +1664,7 @@ async function handleOpenFileClick() {
     try {
       const [handle] = await window.showOpenFilePicker({
         types: [{
-          description: "To Do Data JSON",
+          description: "Cloning Todo Data JSON",
           accept: { "application/json": [".json"] }
         }],
         multiple: false
@@ -2228,9 +2228,9 @@ els.modalExitBtn.addEventListener("click", () => {
         <div class="exit-screen">
           <div class="exit-screen-card">
             <div class="brand-mark" style="margin:0 auto 14px;width:44px;height:44px;font-size:20px;">✓</div>
-            <h2 style="margin:0 0 8px;">To Do PWA Closed</h2>
+            <h2 style="margin:0 0 8px;">Cloning Todo Closed</h2>
             <p style="color:var(--muted);margin:0 0 20px;font-size:13.5px;">Your tasks are safely stored. You may close this browser tab or reopen the app below.</p>
-            <button class="btn-primary" type="button" onclick="location.reload()">Reopen To Do PWA</button>
+            <button class="btn-primary" type="button" onclick="location.reload()">Reopen Cloning Todo</button>
           </div>
         </div>
       `;
