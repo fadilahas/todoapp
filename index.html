@@ -4,47 +4,48 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta id="themeColorMeta" name="theme-color" content="#f3f4f6" />
-<meta name="description" content="A clean, focused task manager for daily planning and productivity." />
+<meta name="description" content="Cloning Todo — A focused, colorful task manager for daily planning and productivity." />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="Cloning Todo" />
 <link rel="manifest" href="manifest.webmanifest" />
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%232564cf'/%3E%3Cpath d='M152 266l68 68 144-144' stroke='%23ffffff' stroke-width='46' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<link id="dynamicFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%232564cf'/%3E%3Cpath d='M152 266l68 68 144-144' stroke='%23ffffff' stroke-width='46' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%232564cf'/%3E%3Cpath d='M152 266l68 68 144-144' stroke='%23ffffff' stroke-width='46' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
 <title>Cloning Todo</title>
 <style>
 :root {
-  --bg: #f3f4f6;
+  --bg: #f4f6fa;
   --surface: #ffffff;
-  --surface-hover: #f9fafb;
+  --surface-hover: #f8fafc;
   --sidebar: #ffffff;
-  --text: #1f2937;
-  --muted: #6b7280;
-  --border: #e5e7eb;
+  --text: #1e293b;
+  --muted: #64748b;
+  --border: #e2e8f0;
   --primary: #2564cf;
-  --primary-soft: color-mix(in srgb, var(--primary) 12%, transparent);
+  --view-accent: #2564cf;
+  --primary-soft: color-mix(in srgb, var(--view-accent) 12%, transparent);
   --danger: #dc2626;
   --success: #16a34a;
   --myday-color: #0284c7;
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
-  --radius: 10px;
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 6px 16px rgba(15, 23, 42, 0.08);
+  --radius: 12px;
 }
 
 body.dark {
-  --bg: #111827;
-  --surface: #1f2937;
-  --surface-hover: #263244;
-  --sidebar: #161e2e;
-  --text: #f3f4f6;
-  --muted: #9ca3af;
-  --border: #374151;
-  --primary-soft: color-mix(in srgb, var(--primary) 18%, transparent);
-  --danger: #ef4444;
-  --success: #22c55e;
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --surface-hover: #263349;
+  --sidebar: #131c31;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --border: #334155;
+  --primary-soft: color-mix(in srgb, var(--view-accent) 20%, transparent);
+  --danger: #f87171;
+  --success: #4ade80;
   --myday-color: #38bdf8;
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
-  --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.35);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 8px 20px rgba(0, 0, 0, 0.4);
 }
 
 * {
@@ -80,8 +81,8 @@ button, input, textarea, select {
 
 /* Sidebar */
 .sidebar {
-  width: 274px;
-  flex: 0 0 274px;
+  width: 280px;
+  flex: 0 0 280px;
   background: var(--sidebar);
   border-right: 1px solid var(--border);
   display: flex;
@@ -95,7 +96,7 @@ button, input, textarea, select {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 2px 4px 12px;
+  padding: 2px 4px 10px;
   gap: 6px;
 }
 
@@ -110,27 +111,28 @@ button, input, textarea, select {
   background: transparent;
   border: 1px solid transparent;
   padding: 6px 8px;
-  border-radius: 9px;
+  border-radius: 10px;
   cursor: pointer;
   transition: background 0.15s, border-color 0.15s;
 }
 
 .brand-btn:hover {
-  background: var(--primary-soft);
-  border-color: color-mix(in srgb, var(--primary) 28%, transparent);
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  border-color: color-mix(in srgb, var(--primary) 30%, transparent);
 }
 
 .brand-mark {
-  width: 26px;
-  height: 26px;
-  border-radius: 7px;
-  background: var(--primary);
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 72%, #7c3aed));
   color: #fff;
   display: grid;
   place-items: center;
   font-size: 14px;
   font-weight: 800;
   flex-shrink: 0;
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--primary) 35%, transparent);
 }
 
 .brand-caret {
@@ -155,13 +157,63 @@ button, input, textarea, select {
 
 .icon-btn:hover {
   background: var(--primary-soft);
-  color: var(--primary);
+  color: var(--view-accent);
+}
+
+/* Search Box in Sidebar */
+.search-box {
+  position: relative;
+  margin: 0 4px 10px;
+}
+
+.search-box input {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 7px 28px 7px 30px;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.search-box input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 15%, transparent);
+}
+
+.search-icon {
+  position: absolute;
+  left: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 13px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.search-clear {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 12px;
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+
+.search-clear[hidden] {
+  display: none;
 }
 
 .nav {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
   overflow-y: auto;
   flex: 1;
 }
@@ -169,7 +221,7 @@ button, input, textarea, select {
 .nav-divider {
   height: 1px;
   background: var(--border);
-  margin: 10px 8px;
+  margin: 8px 8px;
 }
 
 .nav-btn {
@@ -181,7 +233,7 @@ button, input, textarea, select {
   background: transparent;
   color: var(--text);
   padding: 9px 10px;
-  border-radius: 8px;
+  border-radius: 9px;
   cursor: pointer;
   text-align: left;
   position: relative;
@@ -193,9 +245,9 @@ button, input, textarea, select {
 }
 
 .nav-btn[aria-current="page"] {
-  background: var(--primary-soft);
+  background: color-mix(in srgb, var(--item-accent, var(--primary)) 13%, transparent);
   font-weight: 600;
-  color: var(--primary);
+  color: var(--item-accent, var(--primary));
 }
 
 .nav-btn[aria-current="page"]::before {
@@ -204,9 +256,9 @@ button, input, textarea, select {
   left: 0;
   top: 7px;
   bottom: 7px;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
-  background: var(--primary);
+  width: 3.5px;
+  border-radius: 0 4px 4px 0;
+  background: var(--item-accent, var(--primary));
 }
 
 .nav-icon {
@@ -223,6 +275,7 @@ button, input, textarea, select {
   background: var(--list-color, var(--primary));
   margin: 0 5px;
   flex-shrink: 0;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--list-color, var(--primary)) 22%, transparent);
 }
 
 .nav-label {
@@ -234,10 +287,12 @@ button, input, textarea, select {
 }
 
 .nav-count {
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--muted);
-  font-weight: 500;
-  padding: 1px 6px;
+  font-weight: 600;
+  background: var(--bg);
+  padding: 1px 7px;
+  border-radius: 999px;
 }
 
 /* Save & New List Controls */
@@ -247,13 +302,13 @@ button, input, textarea, select {
   margin-top: 6px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
 }
 
 .save-row {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
 }
 
 .save-file-btn {
@@ -266,7 +321,7 @@ button, input, textarea, select {
   background: var(--surface-hover);
   color: var(--text);
   padding: 8px 10px;
-  border-radius: 8px;
+  border-radius: 9px;
   cursor: pointer;
   font-size: 13px;
   font-weight: 500;
@@ -276,7 +331,7 @@ button, input, textarea, select {
 
 .save-file-btn:hover {
   border-color: var(--primary);
-  background: var(--primary-soft);
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
 }
 
 .save-file-btn.synced {
@@ -315,9 +370,9 @@ button, input, textarea, select {
   border: 1px solid var(--border);
   background: var(--surface-hover);
   color: var(--muted);
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
   display: grid;
   place-items: center;
   cursor: pointer;
@@ -327,7 +382,7 @@ button, input, textarea, select {
 .open-file-btn:hover {
   border-color: var(--primary);
   color: var(--primary);
-  background: var(--primary-soft);
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
 }
 
 .new-list-btn {
@@ -339,24 +394,33 @@ button, input, textarea, select {
   background: transparent;
   color: var(--primary);
   padding: 9px 10px;
-  border-radius: 8px;
+  border-radius: 9px;
   cursor: pointer;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .new-list-btn:hover {
-  background: var(--primary-soft);
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
 }
 
 .new-list-form {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: 6px;
-  padding: 4px 6px;
+  padding: 6px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 9px;
 }
 
 .new-list-form[hidden] {
   display: none;
+}
+
+.new-list-input-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .new-list-form input {
@@ -370,14 +434,36 @@ button, input, textarea, select {
   outline: none;
 }
 
-/* Main Workspace */
+.list-color-picker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 2px 0;
+}
+
+.list-color-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  padding: 0;
+}
+
+.list-color-dot.active {
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--text);
+}
+
+/* Main Workspace with Subtle Colorful Header Banner */
 .main {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: var(--bg);
+  background:
+    radial-gradient(circle at 85% 0%, color-mix(in srgb, var(--view-accent) 12%, transparent), transparent 45%),
+    var(--bg);
 }
 
 .topbar {
@@ -386,6 +472,9 @@ button, input, textarea, select {
   justify-content: space-between;
   gap: 12px;
   padding: calc(env(safe-area-inset-top, 0px) + 18px) 28px 12px;
+  max-width: 920px;
+  width: 100%;
+  margin: 0 auto;
 }
 
 .topbar-left {
@@ -393,21 +482,43 @@ button, input, textarea, select {
   align-items: center;
   gap: 12px;
   min-width: 0;
+  flex: 1;
 }
 
 .title-wrap {
   min-width: 0;
+  flex: 1;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 h1 {
   margin: 0;
-  font-size: 24px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--view-accent, var(--primary));
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--view-accent);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.progress-badge {
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--view-accent);
+  white-space: nowrap;
+}
+
+.progress-badge[hidden] {
+  display: none;
 }
 
 .subtitle {
@@ -442,7 +553,7 @@ h1 {
 }
 
 .add-card:focus-within {
-  border-color: var(--primary);
+  border-color: var(--view-accent);
   box-shadow: var(--shadow-md);
 }
 
@@ -450,19 +561,19 @@ h1 {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 11px 14px;
+  padding: 12px 14px;
 }
 
 .add-circle {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
-  border: 1.5px solid var(--primary);
+  border: 1.75px solid var(--view-accent);
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  color: var(--primary);
-  font-size: 13px;
+  color: var(--view-accent);
+  font-size: 14px;
   line-height: 1;
 }
 
@@ -471,12 +582,12 @@ h1 {
   min-width: 0;
   border: 0;
   background: transparent;
-  font-size: 14px;
+  font-size: 14.5px;
   outline: none;
 }
 
 .add-form input::placeholder {
-  color: var(--primary);
+  color: var(--view-accent);
   opacity: 0.85;
 }
 
@@ -488,11 +599,12 @@ h1 {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 7px 14px;
+  padding: 8px 14px;
   border-top: 1px solid var(--border);
   background: var(--surface-hover);
   border-radius: 0 0 var(--radius) var(--radius);
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 .add-meta[hidden] {
@@ -510,35 +622,40 @@ h1 {
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--muted);
-  border-radius: 6px;
-  padding: 4px 8px;
+  border-radius: 7px;
+  padding: 4px 9px;
   font-size: 12px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  transition: all 0.12s;
+}
+
+.chip:hover {
+  border-color: var(--view-accent);
 }
 
 .chip.active {
-  border-color: var(--primary);
+  border-color: var(--view-accent);
   background: var(--primary-soft);
-  color: var(--primary);
-  font-weight: 500;
+  color: var(--view-accent);
+  font-weight: 600;
 }
 
 .btn-primary {
-  background: var(--primary);
+  background: var(--view-accent);
   color: #fff;
   border: 0;
-  border-radius: 6px;
-  padding: 6px 13px;
+  border-radius: 7px;
+  padding: 6px 14px;
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
 }
 
 .btn-primary:hover {
-  filter: brightness(1.06);
+  filter: brightness(1.07);
 }
 
 .gesture-hint {
@@ -547,7 +664,7 @@ h1 {
   margin: 0 2px 14px;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   flex-wrap: wrap;
 }
 
@@ -558,7 +675,7 @@ h1 {
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 7px;
 }
 
 .task-row {
@@ -601,22 +718,24 @@ h1 {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 11px 14px;
+  padding: 12px 14px;
   background: var(--surface);
   border: 1px solid var(--border);
+  border-left: 3.5px solid var(--card-accent, transparent);
   border-radius: var(--radius);
   box-shadow: var(--shadow-sm);
   cursor: pointer;
   user-select: none;
-  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.12s, border-color 0.12s;
+  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.12s, border-color 0.12s, box-shadow 0.15s;
 }
 
 .task-card:hover {
   background: var(--surface-hover);
+  box-shadow: var(--shadow-md);
 }
 
 .task-card.selected {
-  border-color: var(--primary);
+  border-color: var(--view-accent);
   background: var(--primary-soft);
 }
 
@@ -625,10 +744,10 @@ h1 {
 }
 
 .check-btn {
-  width: 19px;
-  height: 19px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
-  border: 1.75px solid var(--muted);
+  border: 1.85px solid var(--muted);
   background: transparent;
   color: transparent;
   display: grid;
@@ -641,13 +760,13 @@ h1 {
 }
 
 .check-btn:hover {
-  border-color: var(--primary);
-  color: var(--primary);
+  border-color: var(--view-accent);
+  color: var(--view-accent);
 }
 
 .task-card.done .check-btn {
-  background: var(--primary);
-  border-color: var(--primary);
+  background: var(--success);
+  border-color: var(--success);
   color: #fff;
 }
 
@@ -659,6 +778,7 @@ h1 {
 .task-title {
   display: block;
   font-size: 14px;
+  font-weight: 500;
   color: var(--text);
   overflow-wrap: anywhere;
 }
@@ -666,13 +786,14 @@ h1 {
 .task-card.done .task-title {
   text-decoration: line-through;
   color: var(--muted);
+  font-weight: 400;
 }
 
 .task-submeta {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-top: 3px;
+  gap: 8px;
+  margin-top: 4px;
   font-size: 11.5px;
   color: var(--muted);
   flex-wrap: wrap;
@@ -686,22 +807,27 @@ h1 {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--bg);
 }
 
 .meta-pill.overdue {
   color: var(--danger);
-  font-weight: 500;
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+  font-weight: 600;
 }
 
 .meta-pill.today {
   color: var(--primary);
-  font-weight: 500;
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
+  font-weight: 600;
 }
 
 .card-actions {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
   flex-shrink: 0;
 }
 
@@ -709,22 +835,22 @@ h1 {
   border: 0;
   background: transparent;
   color: var(--muted);
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
+  width: 32px;
+  height: 32px;
+  border-radius: 7px;
   display: grid;
   place-items: center;
   cursor: pointer;
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .mini-action-btn:hover {
   background: var(--primary-soft);
-  color: var(--primary);
+  color: var(--view-accent);
 }
 
 .mini-action-btn.on {
-  color: var(--primary);
+  color: #f59e0b;
 }
 
 .mini-action-btn.delete-btn:hover {
@@ -740,7 +866,7 @@ h1 {
 
 /* Completed Accordion */
 .completed-section {
-  margin-top: 20px;
+  margin-top: 22px;
 }
 
 .completed-section[hidden] {
@@ -785,15 +911,16 @@ h1 {
 }
 
 .empty-icon {
-  font-size: 36px;
+  font-size: 38px;
   margin-bottom: 10px;
-  opacity: 0.7;
+  opacity: 0.85;
 }
 
 .empty-title {
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text);
   margin: 0 0 4px;
+  font-size: 15px;
 }
 
 .empty-desc {
@@ -807,15 +934,16 @@ h1 {
 
 /* Right Detail Drawer */
 .detail-pane {
-  width: 340px;
-  flex: 0 0 340px;
+  width: 350px;
+  flex: 0 0 350px;
   background: var(--surface);
   border-left: 1px solid var(--border);
   display: flex;
   flex-direction: column;
   padding: calc(env(safe-area-inset-top, 0px) + 16px) 16px calc(env(safe-area-inset-bottom, 0px) + 16px);
-  gap: 12px;
+  gap: 11px;
   z-index: 35;
+  overflow-y: auto;
 }
 
 .detail-pane[hidden] {
@@ -830,7 +958,7 @@ h1 {
 
 .detail-header span {
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--muted);
@@ -864,6 +992,93 @@ h1 {
   min-height: 24px;
 }
 
+/* Sub-tasks / Steps inside Detail Card */
+.steps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+}
+
+.steps-list:empty {
+  display: none;
+}
+
+.step-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.step-check {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1.5px solid var(--muted);
+  background: transparent;
+  color: transparent;
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.step-item.done .step-check {
+  background: var(--success);
+  border-color: var(--success);
+  color: #fff;
+}
+
+.step-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.step-item.done .step-text {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.step-del {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 12px;
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+
+.step-del:hover {
+  color: var(--danger);
+}
+
+.add-step-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+}
+
+.add-step-form input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font-size: 13px;
+  outline: none;
+}
+
+.add-step-form input::placeholder {
+  color: var(--primary);
+}
+
 .detail-action-btn {
   display: flex;
   align-items: center;
@@ -884,9 +1099,10 @@ h1 {
 }
 
 .detail-action-btn.active {
-  color: var(--primary);
-  border-color: var(--primary);
-  background: var(--primary-soft);
+  color: var(--myday-color);
+  border-color: var(--myday-color);
+  background: color-mix(in srgb, var(--myday-color) 12%, transparent);
+  font-weight: 600;
 }
 
 .detail-field {
@@ -899,6 +1115,28 @@ h1 {
   font-size: 12px;
   font-weight: 600;
   color: var(--muted);
+}
+
+.quick-due-row {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 4px;
+}
+
+.quick-due-btn {
+  flex: 1;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  border-radius: 6px;
+  padding: 4px 6px;
+  font-size: 11.5px;
+  cursor: pointer;
+  color: var(--muted);
+}
+
+.quick-due-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
 }
 
 .detail-field input,
@@ -919,7 +1157,7 @@ h1 {
 }
 
 .detail-field textarea {
-  min-height: 96px;
+  min-height: 84px;
   resize: vertical;
 }
 
@@ -941,7 +1179,7 @@ h1 {
   padding: 6px 10px;
   border-radius: 6px;
   cursor: pointer;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .btn-danger-ghost:hover {
@@ -1097,7 +1335,7 @@ h1 {
 
 .modal-menu-btn:hover {
   border-color: var(--primary);
-  background: var(--primary-soft);
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
 }
 
 .modal-menu-left {
@@ -1179,7 +1417,7 @@ h1 {
   bottom: calc(env(safe-area-inset-bottom, 0px) + 20px);
   left: 50%;
   transform: translateX(-50%) translateY(20px);
-  background: #1f2937;
+  background: #1e293b;
   color: #fff;
   padding: 9px 16px;
   border-radius: 999px;
@@ -1202,7 +1440,7 @@ h1 {
   display: none;
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.4);
+  background: rgba(15, 23, 42, 0.45);
   z-index: 25;
 }
 
@@ -1258,6 +1496,13 @@ h1 {
       <button id="themeBtn" class="icon-btn" type="button" aria-label="Toggle dark mode" title="Toggle theme">🌙</button>
     </div>
 
+    <!-- Search Bar -->
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input id="searchInput" type="search" placeholder="Search tasks..." aria-label="Search tasks" />
+      <button id="searchClearBtn" class="search-clear" type="button" aria-label="Clear search" hidden>✕</button>
+    </div>
+
     <nav id="nav" class="nav" aria-label="Task lists"></nav>
 
     <div class="sidebar-footer">
@@ -1280,8 +1525,11 @@ h1 {
         <span>New list</span>
       </button>
       <form id="newListForm" class="new-list-form" hidden>
-        <input id="newListInput" type="text" maxlength="36" placeholder="List name..." aria-label="New list name" />
-        <button class="btn-primary" type="submit">Add</button>
+        <div class="new-list-input-row">
+          <input id="newListInput" type="text" maxlength="36" placeholder="List name..." aria-label="New list name" />
+          <button class="btn-primary" type="submit">Add</button>
+        </div>
+        <div id="newListColors" class="list-color-picker" aria-label="List color"></div>
       </form>
     </div>
   </aside>
@@ -1294,7 +1542,10 @@ h1 {
       <div class="topbar-left">
         <button id="menuBtn" class="icon-btn mobile-only" type="button" aria-label="Open menu">☰</button>
         <div class="title-wrap">
-          <h1 id="viewTitle">My Day</h1>
+          <div class="title-row">
+            <h1 id="viewTitle">My Day</h1>
+            <span id="progressBadge" class="progress-badge" hidden>0% done</span>
+          </div>
           <p id="viewSubtitle" class="subtitle"></p>
         </div>
       </div>
@@ -1313,7 +1564,7 @@ h1 {
         <div id="addMeta" class="add-meta" hidden>
           <div class="chip-group">
             <button id="draftMyDayBtn" class="chip" type="button">☀️ My Day</button>
-            <button id="draftDueBtn" class="chip" type="button">📅 Today</button>
+            <button id="draftDueBtn" class="chip" type="button" data-due-mode="none">📅 Due: None</button>
             <button id="draftImpBtn" class="chip" type="button">☆ Important</button>
           </div>
           <button id="addSubmitBtn" class="btn-primary" type="button">Add</button>
@@ -1359,6 +1610,13 @@ h1 {
         <textarea id="detailTitleInput" class="detail-title-input" rows="2" aria-label="Task title"></textarea>
         <button id="detailStarBtn" class="mini-action-btn" type="button" aria-label="Mark important">☆</button>
       </div>
+
+      <!-- Sub-tasks / Steps -->
+      <div id="detailStepsList" class="steps-list"></div>
+      <form id="addStepForm" class="add-step-form">
+        <span style="color:var(--primary);font-size:14px;">＋</span>
+        <input id="newStepInput" type="text" placeholder="Add step" autocomplete="off" aria-label="Add step" />
+      </form>
     </div>
 
     <button id="detailMyDayBtn" class="detail-action-btn" type="button">
@@ -1368,6 +1626,12 @@ h1 {
 
     <div class="detail-field">
       <label for="detailDueInput">Due date</label>
+      <div class="quick-due-row">
+        <button class="quick-due-btn" type="button" data-offset="0">Today</button>
+        <button class="quick-due-btn" type="button" data-offset="1">Tomorrow</button>
+        <button class="quick-due-btn" type="button" data-offset="7">Next Week</button>
+        <button class="quick-due-btn" type="button" data-offset="-1">Clear</button>
+      </div>
       <input id="detailDueInput" type="date" />
     </div>
 
@@ -1396,7 +1660,7 @@ h1 {
         <span class="brand-mark">✓</span>
         <div>
           <h2 id="modalAppTitle">Cloning Todo</h2>
-          <p class="modal-version">Version 2.1.0 · Offline-Ready PWA</p>
+          <p class="modal-version">Version 3.0.0 · Offline-Ready PWA</p>
         </div>
       </div>
       <button id="modalCloseBtn" class="icon-btn" type="button" aria-label="Close menu">✕</button>
@@ -1461,8 +1725,8 @@ h1 {
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script>
-const APP_VERSION = "2.1.0";
-const STORAGE_KEY = "cloning-todo-storage-v1";
+const APP_VERSION = "3.0.0";
+const STORAGE_KEY = "cloning-todo-storage-v3";
 const LIST_COLORS = ["#2564cf", "#0d9488", "#7c3aed", "#db2777", "#d97706", "#059669"];
 const THEME_COLORS = [
   { name: "Cobalt Blue", hex: "#2564cf" },
@@ -1475,9 +1739,12 @@ const THEME_COLORS = [
 
 const els = {
   themeMeta: document.getElementById("themeColorMeta"),
+  dynamicFavicon: document.getElementById("dynamicFavicon"),
   sidebar: document.getElementById("sidebar"),
   backdrop: document.getElementById("backdrop"),
   brandMenuBtn: document.getElementById("brandMenuBtn"),
+  searchInput: document.getElementById("searchInput"),
+  searchClearBtn: document.getElementById("searchClearBtn"),
   nav: document.getElementById("nav"),
   themeBtn: document.getElementById("themeBtn"),
   saveFileBtn: document.getElementById("saveFileBtn"),
@@ -1489,8 +1756,10 @@ const els = {
   newListBtn: document.getElementById("newListBtn"),
   newListForm: document.getElementById("newListForm"),
   newListInput: document.getElementById("newListInput"),
+  newListColors: document.getElementById("newListColors"),
   menuBtn: document.getElementById("menuBtn"),
   viewTitle: document.getElementById("viewTitle"),
+  progressBadge: document.getElementById("progressBadge"),
   viewSubtitle: document.getElementById("viewSubtitle"),
   deleteListBtn: document.getElementById("deleteListBtn"),
   addForm: document.getElementById("addForm"),
@@ -1513,6 +1782,9 @@ const els = {
   detailCheckBtn: document.getElementById("detailCheckBtn"),
   detailTitleInput: document.getElementById("detailTitleInput"),
   detailStarBtn: document.getElementById("detailStarBtn"),
+  detailStepsList: document.getElementById("detailStepsList"),
+  addStepForm: document.getElementById("addStepForm"),
+  newStepInput: document.getElementById("newStepInput"),
   detailMyDayBtn: document.getElementById("detailMyDayBtn"),
   detailMyDayText: document.getElementById("detailMyDayText"),
   detailDueInput: document.getElementById("detailDueInput"),
@@ -1537,9 +1809,11 @@ const els = {
 let drag = null;
 let showCompleted = false;
 let selectedTaskId = null;
-let draft = { myDay: false, dueToday: false, important: false };
+let searchQuery = "";
+let newListSelectedColor = LIST_COLORS[1];
+let draft = { myDay: false, dueOffset: null, important: false };
 
-// File System Access API State (Auto-Save directly overwrites chosen file)
+// File System Access API State
 let activeFileHandle = null;
 let writeQueue = Promise.resolve();
 let toastTimer = null;
@@ -1551,6 +1825,30 @@ function showToast(msg) {
   toastTimer = setTimeout(() => {
     els.toast.classList.remove("show");
   }, 2600);
+}
+
+function dateOffsetIso(daysOffset) {
+  const d = new Date();
+  d.setDate(d.getDate() + daysOffset);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function todayIso() {
+  return dateOffsetIso(0);
+}
+
+function uid() {
+  if (window.crypto && typeof crypto.randomUUID === "function") return crypto.randomUUID();
+  return "id-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
+}
+
+function escapeHtml(v) {
+  return String(v).replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
 }
 
 function updateSaveIndicator(statusText) {
@@ -1565,7 +1863,9 @@ function updateSaveIndicator(statusText) {
     els.saveFileBtn.classList.remove("synced");
     els.saveIcon.textContent = "💾";
     els.saveMainLabel.textContent = "Save to File";
-    els.saveSubLabel.textContent = "Select Google Drive / Local folder";
+    els.saveSubLabel.textContent = state.lastFileName
+      ? `Last: ${state.lastFileName} (Click to link)`
+      : "Select Google Drive / Local folder";
     els.modalAutoSaveTitle.textContent = "Save & Link Auto-Save File";
     els.modalAutoSaveDesc.textContent = "Overwrite directly to Google Drive or local folder";
   }
@@ -1610,13 +1910,15 @@ async function handleSaveToFileClick() {
   if ("showSaveFilePicker" in window) {
     try {
       const handle = await window.showSaveFilePicker({
-        suggestedName: "cloning-todo-data.json",
+        suggestedName: state.lastFileName || "cloning-todo-data.json",
         types: [{
           description: "Cloning Todo Data JSON",
           accept: { "application/json": [".json"] }
         }]
       });
       activeFileHandle = handle;
+      state.lastFileName = handle.name;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       await writeToConnectedFile();
       showToast(`Auto-Save linked to "${handle.name}"`);
     } catch (err) {
@@ -1629,28 +1931,49 @@ async function handleSaveToFileClick() {
   }
 }
 
+function sanitizeImportedData(parsed) {
+  const validLists = Array.isArray(parsed.lists) && parsed.lists.length
+    ? parsed.lists.map(l => ({
+        id: String(l.id || uid()),
+        name: String(l.name || "Untitled List").slice(0, 40),
+        color: l.color || "#2564cf"
+      }))
+    : [{ id: "tasks", name: "Tasks", color: "#2564cf" }];
+
+  if (!validLists.some(l => l.id === "tasks")) {
+    validLists.unshift({ id: "tasks", name: "Tasks", color: "#2564cf" });
+  }
+  const listIds = new Set(validLists.map(l => l.id));
+
+  return {
+    tasks: parsed.tasks.map(t => ({
+      id: t.id || uid(),
+      title: String(t.title || "Untitled task"),
+      completed: Boolean(t.completed),
+      important: Boolean(t.important),
+      myDay: Boolean(t.myDay),
+      dueDate: typeof t.dueDate === "string" ? t.dueDate : "",
+      note: typeof t.note === "string" ? t.note : "",
+      steps: Array.isArray(t.steps)
+        ? t.steps.map(s => ({ id: s.id || uid(), title: String(s.title || ""), done: Boolean(s.done) }))
+        : [],
+      listId: listIds.has(t.listId) ? t.listId : "tasks",
+      createdAt: Number(t.createdAt) || Date.now()
+    })),
+    lists: validLists,
+    view: typeof parsed.view === "string" ? parsed.view : "myday",
+    dark: Boolean(parsed.dark),
+    accentColor: parsed.accentColor || "#2564cf",
+    lastFileName: parsed.lastFileName || ""
+  };
+}
+
 function applyImportedState(parsed) {
   if (!parsed || !Array.isArray(parsed.tasks)) {
     showToast("Invalid backup file format.");
     return false;
   }
-  state = {
-    tasks: parsed.tasks.map(t => ({
-      id: t.id || uid(),
-      title: String(t.title || ""),
-      completed: Boolean(t.completed),
-      important: Boolean(t.important),
-      myDay: Boolean(t.myDay),
-      dueDate: t.dueDate || "",
-      note: t.note || "",
-      listId: t.listId || "tasks",
-      createdAt: t.createdAt || Date.now()
-    })),
-    lists: Array.isArray(parsed.lists) && parsed.lists.length ? parsed.lists : [{ id: "tasks", name: "Tasks", color: "#2564cf" }],
-    view: typeof parsed.view === "string" ? parsed.view : "myday",
-    dark: Boolean(parsed.dark),
-    accentColor: parsed.accentColor || "#2564cf"
-  };
+  state = sanitizeImportedData(parsed);
   selectedTaskId = null;
   applyTheme();
   resetDraftForView();
@@ -1674,6 +1997,8 @@ async function handleOpenFileClick() {
       const parsed = JSON.parse(text);
       if (applyImportedState(parsed)) {
         activeFileHandle = handle;
+        state.lastFileName = handle.name;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         updateSaveIndicator("● Auto-Save Active");
         showToast(`Loaded & Auto-Save linked to "${handle.name}"`);
       }
@@ -1701,25 +2026,6 @@ els.fallbackFileInput.addEventListener("change", async e => {
   }
   els.fallbackFileInput.value = "";
 });
-
-function todayIso() {
-  const d = new Date();
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
-}
-
-function uid() {
-  if (window.crypto && typeof crypto.randomUUID === "function") return crypto.randomUUID();
-  return "id-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
-}
-
-function escapeHtml(v) {
-  return String(v).replace(/[&<>"']/g, c => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-  }[c]));
-}
 
 function playCompleteChime() {
   try {
@@ -1751,27 +2057,35 @@ function defaultState() {
         myDay: true,
         dueDate: todayIso(),
         note: "Check key deliverables and schedule priorities.",
+        steps: [
+          { id: uid(), title: "Check team progress updates", done: true },
+          { id: uid(), title: "Finalize Friday priorities", done: false }
+        ],
         listId: "tasks",
         createdAt: Date.now() - 2000
       },
       {
         id: uid(),
-        title: "Swipe right to complete, or swipe left to add/remove from My Day",
+        title: "Swipe right to complete, or swipe left to toggle My Day",
         completed: false,
         important: false,
         myDay: true,
         dueDate: "",
         note: "",
+        steps: [],
         listId: "tasks",
         createdAt: Date.now() - 1000
       }
     ],
     lists: [
-      { id: "tasks", name: "Tasks", color: "#2564cf" }
+      { id: "tasks", name: "Tasks", color: "#2564cf" },
+      { id: "work", name: "Work", color: "#0d9488" },
+      { id: "personal", name: "Personal", color: "#7c3aed" }
     ],
     view: "myday",
     dark: false,
-    accentColor: "#2564cf"
+    accentColor: "#2564cf",
+    lastFileName: ""
   };
 }
 
@@ -1781,23 +2095,7 @@ function loadState() {
     if (raw) {
       const p = JSON.parse(raw);
       if (p && Array.isArray(p.tasks)) {
-        return {
-          tasks: p.tasks.map(t => ({
-            id: t.id || uid(),
-            title: String(t.title || ""),
-            completed: Boolean(t.completed),
-            important: Boolean(t.important),
-            myDay: Boolean(t.myDay),
-            dueDate: t.dueDate || "",
-            note: t.note || "",
-            listId: t.listId || "tasks",
-            createdAt: t.createdAt || Date.now()
-          })),
-          lists: Array.isArray(p.lists) && p.lists.length ? p.lists : [{ id: "tasks", name: "Tasks", color: "#2564cf" }],
-          view: typeof p.view === "string" ? p.view : "myday",
-          dark: Boolean(p.dark),
-          accentColor: p.accentColor || "#2564cf"
-        };
+        return sanitizeImportedData(p);
       }
     }
   } catch (e) {
@@ -1820,22 +2118,37 @@ function saveState() {
 }
 
 function tasksForView(viewId) {
-  if (viewId === "myday") return state.tasks.filter(t => t.myDay);
-  if (viewId === "important") return state.tasks.filter(t => t.important);
-  if (viewId === "planned") return state.tasks.filter(t => Boolean(t.dueDate));
-  if (viewId === "all") return state.tasks.slice();
-  if (viewId === "tasks") return state.tasks.filter(t => t.listId === "tasks");
-  if (viewId.startsWith("list:")) {
-    const id = viewId.slice(5);
-    return state.tasks.filter(t => t.listId === id);
+  let base;
+  if (searchQuery.trim()) {
+    const q = searchQuery.trim().toLowerCase();
+    base = state.tasks.filter(t =>
+      t.title.toLowerCase().includes(q) ||
+      (t.note && t.note.toLowerCase().includes(q)) ||
+      (t.steps && t.steps.some(s => s.title.toLowerCase().includes(q)))
+    );
+    return base;
   }
-  return state.tasks.slice();
+
+  if (viewId === "myday") base = state.tasks.filter(t => t.myDay);
+  else if (viewId === "important") base = state.tasks.filter(t => t.important);
+  else if (viewId === "planned") base = state.tasks.filter(t => Boolean(t.dueDate));
+  else if (viewId === "all") base = state.tasks.slice();
+  else if (viewId === "tasks") base = state.tasks.filter(t => t.listId === "tasks");
+  else if (viewId.startsWith("list:")) {
+    const id = viewId.slice(5);
+    base = state.tasks.filter(t => t.listId === id);
+  } else {
+    base = state.tasks.slice();
+  }
+  return base;
 }
 
 function formatDueDate(iso) {
   if (!iso) return null;
   const today = todayIso();
+  const tomorrow = dateOffsetIso(1);
   if (iso === today) return { label: "Today", status: "today" };
+  if (iso === tomorrow) return { label: "Tomorrow", status: "upcoming" };
   const [y, m, d] = iso.split("-").map(Number);
   const dateObj = new Date(y, m - 1, d);
   const formatted = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" }).format(dateObj);
@@ -1853,17 +2166,17 @@ function syncBackdrop() {
 
 function renderNav() {
   const smartViews = [
-    { id: "myday", label: "My Day", icon: "☀️", count: state.tasks.filter(t => t.myDay && !t.completed).length },
-    { id: "important", label: "Important", icon: "★", count: state.tasks.filter(t => t.important && !t.completed).length },
-    { id: "planned", label: "Planned", icon: "📅", count: state.tasks.filter(t => t.dueDate && !t.completed).length },
-    { id: "all", label: "All", icon: "∞", count: state.tasks.filter(t => !t.completed).length },
-    { id: "tasks", label: "Tasks", icon: "🏠", count: state.tasks.filter(t => t.listId === "tasks" && !t.completed).length }
+    { id: "myday", label: "My Day", icon: "☀️", accent: "#0284c7", count: state.tasks.filter(t => t.myDay && !t.completed).length },
+    { id: "important", label: "Important", icon: "★", accent: "#db2777", count: state.tasks.filter(t => t.important && !t.completed).length },
+    { id: "planned", label: "Planned", icon: "📅", accent: "#0d9488", count: state.tasks.filter(t => t.dueDate && !t.completed).length },
+    { id: "all", label: "All", icon: "∞", accent: "#7c3aed", count: state.tasks.filter(t => !t.completed).length },
+    { id: "tasks", label: "Tasks", icon: "🏠", accent: state.accentColor || "#2564cf", count: state.tasks.filter(t => t.listId === "tasks" && !t.completed).length }
   ];
 
   const customLists = state.lists.filter(l => l.id !== "tasks");
 
   const smartHtml = smartViews.map(v => `
-    <button class="nav-btn" type="button" data-view="${v.id}" ${state.view === v.id ? 'aria-current="page"' : ""}>
+    <button class="nav-btn" type="button" data-view="${v.id}" style="--item-accent:${v.accent}" ${!searchQuery && state.view === v.id ? 'aria-current="page"' : ""}>
       <span class="nav-icon">${v.icon}</span>
       <span class="nav-label">${v.label}</span>
       ${v.count > 0 ? `<span class="nav-count">${v.count}</span>` : ""}
@@ -1874,7 +2187,7 @@ function renderNav() {
     const vid = "list:" + l.id;
     const count = state.tasks.filter(t => t.listId === l.id && !t.completed).length;
     return `
-      <button class="nav-btn" type="button" data-view="${escapeHtml(vid)}" ${state.view === vid ? 'aria-current="page"' : ""}>
+      <button class="nav-btn" type="button" data-view="${escapeHtml(vid)}" style="--item-accent:${escapeHtml(l.color)}" ${!searchQuery && state.view === vid ? 'aria-current="page"' : ""}>
         <span class="nav-dot" style="--list-color:${escapeHtml(l.color)}"></span>
         <span class="nav-label">${escapeHtml(l.name)}</span>
         ${count > 0 ? `<span class="nav-count">${count}</span>` : ""}
@@ -1894,10 +2207,14 @@ function renderHeader() {
 
   let title = "My Day";
   let subtitle = dateText;
-  let accent = state.accentColor || "#2564cf";
+  let accent = "#0284c7";
   let isCustom = false;
 
-  if (state.view === "important") {
+  if (searchQuery.trim()) {
+    title = `Search: "${searchQuery.trim()}"`;
+    subtitle = "Matching tasks across all lists";
+    accent = state.accentColor || "#2564cf";
+  } else if (state.view === "important") {
     title = "Important";
     subtitle = "Prioritized tasks";
     accent = "#db2777";
@@ -1908,37 +2225,57 @@ function renderHeader() {
   } else if (state.view === "all") {
     title = "All";
     subtitle = "All tasks across every list";
+    accent = "#7c3aed";
   } else if (state.view === "tasks") {
     title = "Tasks";
     subtitle = "Default task list";
+    accent = state.accentColor || "#2564cf";
   } else if (state.view.startsWith("list:")) {
     const id = state.view.slice(5);
     const list = state.lists.find(l => l.id === id);
     title = list ? list.name : "List";
     subtitle = "Custom list";
-    accent = list ? list.color : accent;
+    accent = list ? list.color : (state.accentColor || "#2564cf");
     isCustom = Boolean(list);
   }
 
   document.documentElement.style.setProperty("--view-accent", accent);
   els.viewTitle.textContent = title;
   els.viewSubtitle.textContent = subtitle;
-  els.deleteListBtn.hidden = !isCustom;
+  els.deleteListBtn.hidden = !isCustom || Boolean(searchQuery.trim());
+
+  // Progress badge for current view
+  const viewTasks = tasksForView(state.view);
+  if (viewTasks.length > 0) {
+    const doneCount = viewTasks.filter(t => t.completed).length;
+    const pct = Math.round((doneCount / viewTasks.length) * 100);
+    els.progressBadge.hidden = false;
+    els.progressBadge.textContent = `${doneCount}/${viewTasks.length} (${pct}%)`;
+  } else {
+    els.progressBadge.hidden = true;
+  }
 }
 
 function taskCardHtml(t) {
   const listObj = state.lists.find(l => l.id === t.listId);
   const due = formatDueDate(t.dueDate);
   const metaParts = [];
+  const cardAccent = listObj ? listObj.color : "#2564cf";
 
-  if (state.view !== "tasks" && !state.view.startsWith("list:") && listObj) {
-    metaParts.push(`<span class="meta-pill">${escapeHtml(listObj.name)}</span>`);
+  if ((state.view !== "tasks" && !state.view.startsWith("list:")) || searchQuery.trim()) {
+    if (listObj) {
+      metaParts.push(`<span class="meta-pill" style="color:${escapeHtml(listObj.color)}">● ${escapeHtml(listObj.name)}</span>`);
+    }
   }
   if (state.view !== "myday" && t.myDay) {
     metaParts.push(`<span class="meta-pill">☀️ My Day</span>`);
   }
   if (due) {
     metaParts.push(`<span class="meta-pill ${due.status}">📅 ${escapeHtml(due.label)}</span>`);
+  }
+  if (t.steps && t.steps.length > 0) {
+    const doneSteps = t.steps.filter(s => s.done).length;
+    metaParts.push(`<span class="meta-pill">☑ ${doneSteps}/${t.steps.length}</span>`);
   }
   if (t.note && t.note.trim()) {
     metaParts.push(`<span class="meta-pill">📝 Note</span>`);
@@ -1950,7 +2287,7 @@ function taskCardHtml(t) {
         <span class="label-complete">✓ Complete</span>
         <span class="label-myday">${t.myDay ? "☀️ Remove My Day" : "☀️ Add to My Day"}</span>
       </div>
-      <div class="task-card ${t.completed ? "done" : ""} ${selectedTaskId === t.id ? "selected" : ""}">
+      <div class="task-card ${t.completed ? "done" : ""} ${selectedTaskId === t.id ? "selected" : ""}" style="--card-accent:${escapeHtml(cardAccent)}">
         <button class="check-btn" type="button" data-action="toggle" aria-label="${t.completed ? "Mark incomplete" : "Mark complete"}">✓</button>
         <div class="task-body">
           <span class="task-title">${escapeHtml(t.title)}</span>
@@ -1994,16 +2331,21 @@ function renderTasks() {
   els.empty.hidden = !isEmpty;
 
   if (isEmpty) {
-    const copy = {
-      myday: ["Focus on your day", "Get things done with My Day, a list that refreshes every day."],
-      important: ["No important tasks", "Star tasks to prioritize what matters most."],
-      planned: ["No planned tasks", "Tasks with due dates appear here automatically."],
-      all: ["All caught up", "Add a task above to start organizing your work."],
-      tasks: ["No tasks yet", "Capture tasks here or organize them into custom lists."]
-    }[state.view] || ["Empty list", "Add a task above to get started."];
+    if (searchQuery.trim()) {
+      els.emptyTitle.textContent = "No matching tasks";
+      els.emptyDesc.textContent = "Try searching with a different keyword.";
+    } else {
+      const copy = {
+        myday: ["Focus on your day", "Get things done with My Day, a list that refreshes every day."],
+        important: ["No important tasks", "Star tasks to prioritize what matters most."],
+        planned: ["No planned tasks", "Tasks with due dates appear here automatically."],
+        all: ["All caught up", "Add a task above to start organizing your work."],
+        tasks: ["No tasks yet", "Capture tasks here or organize them into custom lists."]
+      }[state.view] || ["Empty list", "Add a task above to get started."];
 
-    els.emptyTitle.textContent = copy[0];
-    els.emptyDesc.textContent = copy[1];
+      els.emptyTitle.textContent = copy[0];
+      els.emptyDesc.textContent = copy[1];
+    }
   }
 }
 
@@ -2019,8 +2361,8 @@ function renderDetailPane() {
   els.detailPane.hidden = false;
   syncBackdrop();
 
-  els.detailCheckBtn.style.background = task.completed ? "var(--primary)" : "transparent";
-  els.detailCheckBtn.style.borderColor = task.completed ? "var(--primary)" : "var(--muted)";
+  els.detailCheckBtn.style.background = task.completed ? "var(--success)" : "transparent";
+  els.detailCheckBtn.style.borderColor = task.completed ? "var(--success)" : "var(--muted)";
   els.detailCheckBtn.style.color = task.completed ? "#fff" : "transparent";
 
   if (document.activeElement !== els.detailTitleInput) {
@@ -2029,6 +2371,16 @@ function renderDetailPane() {
 
   els.detailStarBtn.textContent = task.important ? "★" : "☆";
   els.detailStarBtn.classList.toggle("on", task.important);
+
+  // Render Steps (Sub-tasks)
+  const steps = task.steps || [];
+  els.detailStepsList.innerHTML = steps.map(s => `
+    <div class="step-item ${s.done ? "done" : ""}" data-step-id="${escapeHtml(s.id)}">
+      <button class="step-check" type="button" data-step-action="toggle" aria-label="Toggle step">✓</button>
+      <span class="step-text">${escapeHtml(s.title)}</span>
+      <button class="step-del" type="button" data-step-action="delete" aria-label="Delete step">✕</button>
+    </div>
+  `).join("");
 
   els.detailMyDayBtn.classList.toggle("active", task.myDay);
   els.detailMyDayText.textContent = task.myDay ? "Added to My Day" : "Add to My Day";
@@ -2058,6 +2410,13 @@ function renderThemeSwatches() {
   }).join("");
 }
 
+function renderNewListColors() {
+  els.newListColors.innerHTML = LIST_COLORS.map(hex => {
+    const active = newListSelectedColor === hex;
+    return `<button class="list-color-dot ${active ? "active" : ""}" type="button" data-list-color="${hex}" style="background:${hex}" aria-label="Select list color"></button>`;
+  }).join("");
+}
+
 function render() {
   renderNav();
   renderHeader();
@@ -2066,25 +2425,40 @@ function render() {
   renderThemeSwatches();
 }
 
+function updateDynamicFavicon(hex) {
+  const encodedHex = encodeURIComponent(hex);
+  const svgUrl = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='${encodedHex}'/%3E%3Cpath d='M152 266l68 68 144-144' stroke='%23ffffff' stroke-width='46' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E`;
+  els.dynamicFavicon.setAttribute("href", svgUrl);
+}
+
 function applyTheme() {
   const accent = state.accentColor || "#2564cf";
   document.documentElement.style.setProperty("--primary", accent);
   document.body.classList.toggle("dark", state.dark);
   els.themeBtn.textContent = state.dark ? "☀️" : "🌙";
   els.modalModeBtn.textContent = state.dark ? "☀️ Light Mode" : "🌙 Dark Mode";
-  els.themeMeta.setAttribute("content", state.dark ? "#111827" : "#f3f4f6");
+  els.themeMeta.setAttribute("content", state.dark ? "#0f172a" : "#f4f6fa");
+  updateDynamicFavicon(accent);
 }
 
 function syncDraftChips() {
   els.draftMyDayBtn.classList.toggle("active", draft.myDay);
-  els.draftDueBtn.classList.toggle("active", draft.dueToday);
   els.draftImpBtn.classList.toggle("active", draft.important);
+
+  const dueLabels = {
+    null: "📅 Due: None",
+    0: "📅 Due: Today",
+    1: "📅 Due: Tomorrow",
+    7: "📅 Due: Next Week"
+  };
+  els.draftDueBtn.textContent = dueLabels[String(draft.dueOffset)] || "📅 Due: None";
+  els.draftDueBtn.classList.toggle("active", draft.dueOffset !== null);
 }
 
 function resetDraftForView() {
   draft = {
     myDay: state.view === "myday",
-    dueToday: state.view === "planned",
+    dueOffset: state.view === "planned" ? 0 : null,
     important: state.view === "important"
   };
   syncDraftChips();
@@ -2095,14 +2469,17 @@ function createTaskFromInput() {
   if (!title) return;
 
   const listId = state.view.startsWith("list:") ? state.view.slice(5) : "tasks";
+  const dueDate = draft.dueOffset !== null ? dateOffsetIso(draft.dueOffset) : "";
+
   const newTask = {
     id: uid(),
     title,
     completed: false,
     important: draft.important || state.view === "important",
     myDay: draft.myDay || state.view === "myday",
-    dueDate: draft.dueToday ? todayIso() : (state.view === "planned" ? todayIso() : ""),
+    dueDate,
     note: "",
+    steps: [],
     listId,
     createdAt: Date.now()
   };
@@ -2180,7 +2557,21 @@ function closeAppModal() {
   els.appModal.hidden = true;
 }
 
-/* Event Listeners */
+/* Search Events */
+els.searchInput.addEventListener("input", () => {
+  searchQuery = els.searchInput.value;
+  els.searchClearBtn.hidden = !searchQuery;
+  render();
+});
+
+els.searchClearBtn.addEventListener("click", () => {
+  searchQuery = "";
+  els.searchInput.value = "";
+  els.searchClearBtn.hidden = true;
+  render();
+});
+
+/* Modal & Settings Events */
 els.brandMenuBtn.addEventListener("click", openAppModal);
 els.modalCloseBtn.addEventListener("click", closeAppModal);
 els.modalDoneBtn.addEventListener("click", closeAppModal);
@@ -2241,6 +2632,7 @@ els.modalExitBtn.addEventListener("click", () => {
 els.saveFileBtn.addEventListener("click", handleSaveToFileClick);
 els.openFileBtn.addEventListener("click", handleOpenFileClick);
 
+/* Add Task Controls */
 els.taskInput.addEventListener("focus", () => {
   els.addMeta.hidden = false;
   resetDraftForView();
@@ -2259,7 +2651,9 @@ els.draftMyDayBtn.addEventListener("click", () => {
 });
 
 els.draftDueBtn.addEventListener("click", () => {
-  draft.dueToday = !draft.dueToday;
+  const cycle = [null, 0, 1, 7];
+  const idx = cycle.indexOf(draft.dueOffset);
+  draft.dueOffset = cycle[(idx + 1) % cycle.length];
   syncDraftChips();
 });
 
@@ -2361,6 +2755,9 @@ setupSwipe(els.completedList);
 els.nav.addEventListener("click", e => {
   const btn = e.target.closest("button[data-view]");
   if (!btn) return;
+  searchQuery = "";
+  els.searchInput.value = "";
+  els.searchClearBtn.hidden = true;
   state.view = btn.dataset.view;
   selectedTaskId = null;
   resetDraftForView();
@@ -2370,9 +2767,19 @@ els.nav.addEventListener("click", e => {
 });
 
 els.newListBtn.addEventListener("click", () => {
+  newListSelectedColor = LIST_COLORS[state.lists.length % LIST_COLORS.length];
+  renderNewListColors();
   els.newListBtn.hidden = true;
   els.newListForm.hidden = false;
   els.newListInput.value = "";
+  els.newListInput.focus();
+});
+
+els.newListColors.addEventListener("click", e => {
+  const dot = e.target.closest("button[data-list-color]");
+  if (!dot) return;
+  newListSelectedColor = dot.dataset.listColor;
+  renderNewListColors();
   els.newListInput.focus();
 });
 
@@ -2384,21 +2791,11 @@ els.newListForm.addEventListener("submit", e => {
   if (!name) return;
 
   const id = "list-" + uid();
-  const color = LIST_COLORS[state.lists.length % LIST_COLORS.length];
-  state.lists.push({ id, name, color });
+  state.lists.push({ id, name, color: newListSelectedColor });
   state.view = "list:" + id;
   saveState();
   render();
   closeSidebar();
-});
-
-els.newListInput.addEventListener("blur", () => {
-  setTimeout(() => {
-    if (!els.newListInput.value.trim()) {
-      els.newListForm.hidden = true;
-      els.newListBtn.hidden = false;
-    }
-  }, 150);
 });
 
 els.deleteListBtn.addEventListener("click", () => {
@@ -2411,6 +2808,7 @@ els.deleteListBtn.addEventListener("click", () => {
   state.view = "tasks";
   saveState();
   render();
+  showToast("List deleted; tasks moved to Tasks");
 });
 
 /* Detail Drawer Controls */
@@ -2445,8 +2843,50 @@ els.detailTitleInput.addEventListener("blur", () => {
   }
 });
 
+/* Sub-tasks / Steps Handlers */
+els.addStepForm.addEventListener("submit", e => {
+  e.preventDefault();
+  const task = state.tasks.find(t => t.id === selectedTaskId);
+  const title = els.newStepInput.value.trim();
+  if (!task || !title) return;
+  if (!Array.isArray(task.steps)) task.steps = [];
+  task.steps.push({ id: uid(), title, done: false });
+  els.newStepInput.value = "";
+  saveState();
+  render();
+});
+
+els.detailStepsList.addEventListener("click", e => {
+  const item = e.target.closest(".step-item");
+  const btn = e.target.closest("button[data-step-action]");
+  if (!item || !btn) return;
+  const task = state.tasks.find(t => t.id === selectedTaskId);
+  if (!task || !Array.isArray(task.steps)) return;
+  const stepId = item.dataset.stepId;
+
+  if (btn.dataset.stepAction === "toggle") {
+    const step = task.steps.find(s => s.id === stepId);
+    if (step) step.done = !step.done;
+  } else if (btn.dataset.stepAction === "delete") {
+    task.steps = task.steps.filter(s => s.id !== stepId);
+  }
+  saveState();
+  render();
+});
+
 els.detailMyDayBtn.addEventListener("click", () => {
   if (selectedTaskId) toggleMyDay(selectedTaskId);
+});
+
+document.querySelectorAll(".quick-due-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const task = state.tasks.find(t => t.id === selectedTaskId);
+    if (!task) return;
+    const offset = Number(btn.dataset.offset);
+    task.dueDate = offset < 0 ? "" : dateOffsetIso(offset);
+    saveState();
+    render();
+  });
 });
 
 els.detailDueInput.addEventListener("change", () => {
