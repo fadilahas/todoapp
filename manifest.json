@@ -1,25 +1,19 @@
 {
-  "name": "My To Do",
-  "short_name": "To Do",
-  "description": "A task manager with lists, steps, reminders and attachments.",
-  "start_url": "./",
+  "name": "Cloning Todo",
+  "short_name": "Cloning Todo",
+  "description": "A clean, focused task manager for daily planning and productivity.",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait-primary",
-  "background_color": "#1b1a19",
-  "theme_color": "#0078d4",
+  "orientation": "any",
+  "background_color": "#f3f4f6",
+  "theme_color": "#2564cf",
   "icons": [
     {
-      "src": "./icon.svg",
-      "sizes": "any",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%232564cf'/%3E%3Cpath d='M152 266l68 68 144-144' stroke='%23ffffff' stroke-width='46' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E",
+      "sizes": "512x512",
       "type": "image/svg+xml",
       "purpose": "any"
-    },
-    {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "maskable"
     }
   ]
 }
