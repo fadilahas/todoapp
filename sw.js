@@ -1,4 +1,4 @@
-const CACHE_NAME = "cloning-todo-cache-v1";
+const CACHE_NAME = "cloning-todo-cache-v3";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
