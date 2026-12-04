@@ -1,17 +1,17 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta id="themeColorMeta" name="theme-color" content="#f3f4f6" />
-<meta name="description" content="Aplikasi manajemen tugas harian yang bersih, cepat, dan fokus." />
+<meta name="description" content="A clean, focused task manager for daily planning and productivity." />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<meta name="apple-mobile-web-app-title" content="To Do" />
+<meta name="apple-mobile-web-app-title" content="To Do PWA" />
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%232564cf'/%3E%3Cpath d='M152 266l68 68 144-144' stroke='%23ffffff' stroke-width='46' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%232564cf'/%3E%3Cpath d='M152 266l68 68 144-144' stroke='%23ffffff' stroke-width='46' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
-<title>To Do</title>
+<title>To Do PWA</title>
 <style>
 :root {
   --bg: #f3f4f6;
@@ -22,9 +22,10 @@
   --muted: #6b7280;
   --border: #e5e7eb;
   --primary: #2564cf;
-  --primary-soft: #eff6ff;
+  --primary-soft: color-mix(in srgb, var(--primary) 12%, transparent);
   --danger: #dc2626;
   --success: #16a34a;
+  --myday-color: #0284c7;
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
   --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
   --radius: 10px;
@@ -38,10 +39,10 @@ body.dark {
   --text: #f3f4f6;
   --muted: #9ca3af;
   --border: #374151;
-  --primary: #60a5fa;
-  --primary-soft: rgba(96, 165, 250, 0.14);
+  --primary-soft: color-mix(in srgb, var(--primary) 18%, transparent);
   --danger: #ef4444;
   --success: #22c55e;
+  --myday-color: #38bdf8;
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
   --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.35);
 }
@@ -79,8 +80,8 @@ button, input, textarea, select {
 
 /* Sidebar */
 .sidebar {
-  width: 272px;
-  flex: 0 0 272px;
+  width: 274px;
+  flex: 0 0 274px;
   background: var(--sidebar);
   border-right: 1px solid var(--border);
   display: flex;
@@ -94,17 +95,29 @@ button, input, textarea, select {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 4px 6px 12px;
+  padding: 2px 4px 12px;
+  gap: 6px;
 }
 
-.brand {
+.brand-btn {
   display: flex;
   align-items: center;
   gap: 10px;
   font-weight: 700;
-  font-size: 17px;
+  font-size: 16px;
   color: var(--text);
   letter-spacing: -0.02em;
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 6px 8px;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.brand-btn:hover {
+  background: var(--primary-soft);
+  border-color: color-mix(in srgb, var(--primary) 28%, transparent);
 }
 
 .brand-mark {
@@ -117,6 +130,13 @@ button, input, textarea, select {
   place-items: center;
   font-size: 14px;
   font-weight: 800;
+  flex-shrink: 0;
+}
+
+.brand-caret {
+  font-size: 11px;
+  color: var(--muted);
+  margin-left: 2px;
 }
 
 .icon-btn {
@@ -417,7 +437,7 @@ h1 {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow-sm);
-  margin-bottom: 16px;
+  margin-bottom: 10px;
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 
@@ -511,7 +531,7 @@ h1 {
   color: #fff;
   border: 0;
   border-radius: 6px;
-  padding: 5px 12px;
+  padding: 6px 13px;
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
@@ -521,7 +541,17 @@ h1 {
   filter: brightness(1.06);
 }
 
-/* Task Rows */
+.gesture-hint {
+  font-size: 11.5px;
+  color: var(--muted);
+  margin: 0 2px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Task Rows & Dual-Direction Swipe */
 .task-list {
   list-style: none;
   padding: 0;
@@ -543,9 +573,9 @@ h1 {
   inset: 0;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
   padding: 0 18px;
-  background: var(--danger);
+  background: var(--myday-color);
   color: #fff;
   font-weight: 600;
   font-size: 13px;
@@ -553,13 +583,17 @@ h1 {
 }
 
 .task-row.swiping-right .swipe-under {
-  justify-content: flex-start;
   background: var(--success);
 }
 
+.task-row.swiping-left .swipe-under {
+  background: var(--myday-color);
+}
+
 .label-complete { display: none; }
-.task-row.swiping-right .label-delete { display: none; }
-.task-row.swiping-right .label-complete { display: inline; }
+.label-myday { display: none; }
+.task-row.swiping-right .label-complete { display: inline-flex; align-items: center; gap: 6px; }
+.task-row.swiping-left .label-myday { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
 
 .task-card {
   position: relative;
@@ -664,27 +698,38 @@ h1 {
   font-weight: 500;
 }
 
-.star-btn {
+.card-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.mini-action-btn {
   border: 0;
   background: transparent;
   color: var(--muted);
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   border-radius: 6px;
   display: grid;
   place-items: center;
   cursor: pointer;
-  font-size: 16px;
-  flex-shrink: 0;
+  font-size: 15px;
 }
 
-.star-btn:hover {
+.mini-action-btn:hover {
   background: var(--primary-soft);
   color: var(--primary);
 }
 
-.star-btn.on {
+.mini-action-btn.on {
   color: var(--primary);
+}
+
+.mini-action-btn.delete-btn:hover {
+  background: rgba(220, 38, 38, 0.12);
+  color: var(--danger);
 }
 
 .task-row.removing {
@@ -733,7 +778,7 @@ h1 {
 
 /* Empty State */
 .empty {
-  margin: 64px auto 0;
+  margin: 56px auto 0;
   max-width: 340px;
   text-align: center;
   color: var(--muted);
@@ -903,6 +948,231 @@ h1 {
   background: rgba(220, 38, 38, 0.1);
 }
 
+/* App Menu & Settings Modal (Triggered by clicking "To Do PWA") */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  z-index: 100;
+  backdrop-filter: blur(4px);
+}
+
+.modal[hidden] {
+  display: none;
+}
+
+.modal-card {
+  width: min(440px, 100%);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  animation: modalIn 0.18s ease-out;
+}
+
+@keyframes modalIn {
+  from { opacity: 0; transform: scale(0.97) translateY(6px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.modal-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.modal-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.modal-brand h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.modal-version {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 1px 0 0;
+}
+
+.modal-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.modal-section-title {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.swatch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.swatches {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.swatch-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 13px;
+  transition: transform 0.12s;
+}
+
+.swatch-btn:hover {
+  transform: scale(1.1);
+}
+
+.swatch-btn.active {
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--text);
+}
+
+.mode-toggle-pill {
+  border: 1px solid var(--border);
+  background: var(--bg);
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mode-toggle-pill:hover {
+  border-color: var(--primary);
+}
+
+.modal-menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.modal-menu-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  padding: 10px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.modal-menu-btn:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.modal-menu-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.modal-menu-title {
+  font-weight: 600;
+  font-size: 13.5px;
+  display: block;
+}
+
+.modal-menu-desc {
+  font-size: 11.5px;
+  color: var(--muted);
+  display: block;
+}
+
+.modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  gap: 10px;
+}
+
+.btn-exit {
+  border: 1px solid rgba(220, 38, 38, 0.35);
+  background: rgba(220, 38, 38, 0.08);
+  color: var(--danger);
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.btn-exit:hover {
+  background: var(--danger);
+  color: #fff;
+}
+
+.btn-secondary {
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.exit-screen {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--bg);
+  color: var(--text);
+  text-align: center;
+}
+
+.exit-screen-card {
+  max-width: 380px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px 24px;
+  box-shadow: var(--shadow-md);
+}
+
 /* Toast Notification */
 .toast {
   position: fixed;
@@ -919,7 +1189,7 @@ h1 {
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s, transform 0.2s;
-  z-index: 90;
+  z-index: 120;
   white-space: nowrap;
 }
 
@@ -977,151 +1247,237 @@ h1 {
 </head>
 <body>
 <div class="app">
-  <!-- Sidebar Navigasi Kiri -->
+  <!-- Left Navigation Sidebar -->
   <aside id="sidebar" class="sidebar">
     <div class="sidebar-head">
-      <div class="brand">
+      <button id="brandMenuBtn" class="brand-btn" type="button" aria-haspopup="dialog" title="App settings, theme, backup & version">
         <span class="brand-mark">✓</span>
-        <span>To Do</span>
-      </div>
-      <button id="themeBtn" class="icon-btn" type="button" aria-label="Ganti tema" title="Ganti tema">🌙</button>
+        <span>To Do PWA</span>
+        <span class="brand-caret">▾</span>
+      </button>
+      <button id="themeBtn" class="icon-btn" type="button" aria-label="Toggle dark mode" title="Toggle theme">🌙</button>
     </div>
 
-    <nav id="nav" class="nav" aria-label="Daftar tugas"></nav>
+    <nav id="nav" class="nav" aria-label="Task lists"></nav>
 
     <div class="sidebar-footer">
-      <!-- Tombol Save & Auto-Save ke Google Drive / Lokasi Pilihan -->
+      <!-- Save & Auto-Save to Google Drive / Local Location -->
       <div class="save-row">
-        <button id="saveFileBtn" class="save-file-btn" type="button" title="Pilih lokasi simpan (mis. Google Drive) untuk Auto-Save">
+        <button id="saveFileBtn" class="save-file-btn" type="button" title="Choose save location (e.g. Google Drive) for Auto-Save">
           <span id="saveIcon">💾</span>
           <span class="save-text-wrap">
-            <span id="saveMainLabel" class="save-main-label">Simpan ke File</span>
-            <span id="saveSubLabel" class="save-sub-label">Pilih folder Google Drive / Lokal</span>
+            <span id="saveMainLabel" class="save-main-label">Save to File</span>
+            <span id="saveSubLabel" class="save-sub-label">Select Google Drive / Local folder</span>
           </span>
         </button>
-        <button id="openFileBtn" class="open-file-btn" type="button" title="Buka file cadangan yang sudah ada" aria-label="Buka file cadangan">📂</button>
+        <button id="openFileBtn" class="open-file-btn" type="button" title="Open existing backup file" aria-label="Open backup file">📂</button>
         <input id="fallbackFileInput" type="file" accept=".json,application/json" hidden />
       </div>
 
-      <!-- Tombol Daftar Baru -->
+      <!-- New List Button -->
       <button id="newListBtn" class="new-list-btn" type="button">
         <span>＋</span>
-        <span>Daftar baru</span>
+        <span>New list</span>
       </button>
       <form id="newListForm" class="new-list-form" hidden>
-        <input id="newListInput" type="text" maxlength="36" placeholder="Nama daftar..." aria-label="Nama daftar baru" />
-        <button class="btn-primary" type="submit">Buat</button>
+        <input id="newListInput" type="text" maxlength="36" placeholder="List name..." aria-label="New list name" />
+        <button class="btn-primary" type="submit">Add</button>
       </form>
     </div>
   </aside>
 
   <div id="backdrop" class="backdrop"></div>
 
-  <!-- Area Utama -->
+  <!-- Main Workspace -->
   <main class="main">
     <header class="topbar">
       <div class="topbar-left">
-        <button id="menuBtn" class="icon-btn mobile-only" type="button" aria-label="Buka menu">☰</button>
+        <button id="menuBtn" class="icon-btn mobile-only" type="button" aria-label="Open menu">☰</button>
         <div class="title-wrap">
           <h1 id="viewTitle">My Day</h1>
           <p id="viewSubtitle" class="subtitle"></p>
         </div>
       </div>
       <div class="topbar-actions">
-        <button id="deleteListBtn" class="icon-btn" type="button" title="Hapus daftar ini" aria-label="Hapus daftar" hidden>🗑</button>
+        <button id="deleteListBtn" class="icon-btn" type="button" title="Delete custom list" aria-label="Delete list" hidden>🗑</button>
       </div>
     </header>
 
     <section class="content">
-      <!-- Kotak Tambah Tugas -->
+      <!-- Add Task Bar -->
       <div class="add-card">
         <form id="addForm" class="add-form">
           <span class="add-circle" aria-hidden="true">＋</span>
-          <input id="taskInput" placeholder="Tambahkan tugas" autocomplete="off" aria-label="Tambahkan tugas" />
+          <input id="taskInput" placeholder="Add a task" autocomplete="off" aria-label="Add a task" />
         </form>
         <div id="addMeta" class="add-meta" hidden>
           <div class="chip-group">
             <button id="draftMyDayBtn" class="chip" type="button">☀️ My Day</button>
-            <button id="draftDueBtn" class="chip" type="button">📅 Hari ini</button>
-            <button id="draftImpBtn" class="chip" type="button">☆ Penting</button>
+            <button id="draftDueBtn" class="chip" type="button">📅 Today</button>
+            <button id="draftImpBtn" class="chip" type="button">☆ Important</button>
           </div>
-          <button id="addSubmitBtn" class="btn-primary" type="button">Tambah</button>
+          <button id="addSubmitBtn" class="btn-primary" type="button">Add</button>
         </div>
       </div>
 
-      <!-- Daftar Tugas Aktif -->
+      <p class="gesture-hint">
+        <span>👉 Swipe right to Complete</span>
+        <span>👈 Swipe left to toggle My Day</span>
+      </p>
+
+      <!-- Active Tasks -->
       <ul id="taskList" class="task-list"></ul>
 
-      <!-- Bagian Tugas Selesai -->
+      <!-- Completed Tasks Accordion -->
       <div id="completedSection" class="completed-section" hidden>
         <button id="completedToggle" class="completed-toggle" type="button" aria-expanded="false">
           <span class="chevron">▶</span>
-          <span id="completedLabel">Selesai</span>
+          <span id="completedLabel">Completed</span>
         </button>
         <ul id="completedList" class="task-list" hidden></ul>
       </div>
 
-      <!-- Tampilan Kosong -->
+      <!-- Empty State -->
       <div id="empty" class="empty" hidden>
         <div class="empty-icon">📋</div>
-        <p class="empty-title" id="emptyTitle">Fokus pada hari Anda</p>
-        <p class="empty-desc" id="emptyDesc">Selesaikan hal penting dengan My Day, daftar harian Anda.</p>
+        <p class="empty-title" id="emptyTitle">Focus on your day</p>
+        <p class="empty-desc" id="emptyDesc">Get things done with My Day, a list that refreshes every day.</p>
       </div>
     </section>
   </main>
 
-  <!-- Panel Detail Tugas Kanan -->
-  <aside id="detailPane" class="detail-pane" aria-label="Detail tugas" hidden>
+  <!-- Right Detail Drawer -->
+  <aside id="detailPane" class="detail-pane" aria-label="Task details" hidden>
     <div class="detail-header">
-      <span>Detail Tugas</span>
-      <button id="detailCloseBtn" class="icon-btn" type="button" aria-label="Tutup detail">✕</button>
+      <span>Task Details</span>
+      <button id="detailCloseBtn" class="icon-btn" type="button" aria-label="Close details">✕</button>
     </div>
 
     <div class="detail-card">
       <div class="detail-title-row">
-        <button id="detailCheckBtn" class="check-btn" type="button" aria-label="Tandai selesai">✓</button>
-        <textarea id="detailTitleInput" class="detail-title-input" rows="2" aria-label="Judul tugas"></textarea>
-        <button id="detailStarBtn" class="star-btn" type="button" aria-label="Tandai penting">☆</button>
+        <button id="detailCheckBtn" class="check-btn" type="button" aria-label="Mark complete">✓</button>
+        <textarea id="detailTitleInput" class="detail-title-input" rows="2" aria-label="Task title"></textarea>
+        <button id="detailStarBtn" class="mini-action-btn" type="button" aria-label="Mark important">☆</button>
       </div>
     </div>
 
     <button id="detailMyDayBtn" class="detail-action-btn" type="button">
       <span>☀️</span>
-      <span id="detailMyDayText">Tambahkan ke My Day</span>
+      <span id="detailMyDayText">Add to My Day</span>
     </button>
 
     <div class="detail-field">
-      <label for="detailDueInput">Tenggat waktu</label>
+      <label for="detailDueInput">Due date</label>
       <input id="detailDueInput" type="date" />
     </div>
 
     <div class="detail-field">
-      <label for="detailListSelect">Daftar</label>
+      <label for="detailListSelect">List</label>
       <select id="detailListSelect"></select>
     </div>
 
     <div class="detail-field">
-      <label for="detailNoteInput">Catatan</label>
-      <textarea id="detailNoteInput" placeholder="Tambahkan catatan..."></textarea>
+      <label for="detailNoteInput">Note</label>
+      <textarea id="detailNoteInput" placeholder="Add a note..."></textarea>
     </div>
 
     <div class="detail-footer">
       <span id="detailCreatedText"></span>
-      <button id="detailDeleteBtn" class="btn-danger-ghost" type="button">Hapus tugas</button>
+      <button id="detailDeleteBtn" class="btn-danger-ghost" type="button">Delete task</button>
     </div>
   </aside>
+</div>
+
+<!-- App Settings, Theme, Backup, Version & Exit Modal -->
+<div id="appModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalAppTitle" hidden>
+  <div class="modal-card">
+    <div class="modal-top">
+      <div class="modal-brand">
+        <span class="brand-mark">✓</span>
+        <div>
+          <h2 id="modalAppTitle">To Do PWA</h2>
+          <p class="modal-version">Version 2.1.0 · Offline-Ready PWA</p>
+        </div>
+      </div>
+      <button id="modalCloseBtn" class="icon-btn" type="button" aria-label="Close menu">✕</button>
+    </div>
+
+    <!-- Theme Color & Appearance -->
+    <div class="modal-section">
+      <span class="modal-section-title">Theme Color & Appearance</span>
+      <div class="swatch-row">
+        <div id="themeSwatches" class="swatches" role="group" aria-label="Accent color"></div>
+        <button id="modalModeBtn" class="mode-toggle-pill" type="button">🌙 Dark Mode</button>
+      </div>
+    </div>
+
+    <!-- Save & Backup Options -->
+    <div class="modal-section">
+      <span class="modal-section-title">Save & Backup</span>
+      <div class="modal-menu-list">
+        <button id="modalAutoSaveBtn" class="modal-menu-btn" type="button">
+          <span class="modal-menu-left">
+            <span>💾</span>
+            <span>
+              <span class="modal-menu-title" id="modalAutoSaveTitle">Save & Link Auto-Save File</span>
+              <span class="modal-menu-desc" id="modalAutoSaveDesc">Overwrite directly to Google Drive or local folder</span>
+            </span>
+          </span>
+          <span>›</span>
+        </button>
+
+        <button id="modalBackupBtn" class="modal-menu-btn" type="button">
+          <span class="modal-menu-left">
+            <span>📦</span>
+            <span>
+              <span class="modal-menu-title">Download Backup (.json)</span>
+              <span class="modal-menu-desc">Export a snapshot of all tasks and lists</span>
+            </span>
+          </span>
+          <span>›</span>
+        </button>
+
+        <button id="modalRestoreBtn" class="modal-menu-btn" type="button">
+          <span class="modal-menu-left">
+            <span>📂</span>
+            <span>
+              <span class="modal-menu-title">Open / Restore Backup</span>
+              <span class="modal-menu-desc">Load tasks from an existing .json file</span>
+            </span>
+          </span>
+          <span>›</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Footer with Version & Exit -->
+    <div class="modal-footer">
+      <button id="modalExitBtn" class="btn-exit" type="button">Exit App</button>
+      <button id="modalDoneBtn" class="btn-secondary" type="button">Close</button>
+    </div>
+  </div>
 </div>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script>
-const STORAGE_KEY = "microsoft-todo-app-v4";
+const APP_VERSION = "2.1.0";
+const STORAGE_KEY = "microsoft-todo-pwa-en-v1";
 const LIST_COLORS = ["#2564cf", "#0d9488", "#7c3aed", "#db2777", "#d97706", "#059669"];
+const THEME_COLORS = [
+  { name: "Cobalt Blue", hex: "#2564cf" },
+  { name: "Ocean Teal", hex: "#0d9488" },
+  { name: "Royal Purple", hex: "#7c3aed" },
+  { name: "Crimson Rose", hex: "#db2777" },
+  { name: "Warm Amber", hex: "#d97706" },
+  { name: "Forest Green", hex: "#059669" }
+];
 
 const els = {
   themeMeta: document.getElementById("themeColorMeta"),
   sidebar: document.getElementById("sidebar"),
   backdrop: document.getElementById("backdrop"),
+  brandMenuBtn: document.getElementById("brandMenuBtn"),
   nav: document.getElementById("nav"),
   themeBtn: document.getElementById("themeBtn"),
   saveFileBtn: document.getElementById("saveFileBtn"),
@@ -1164,6 +1520,17 @@ const els = {
   detailNoteInput: document.getElementById("detailNoteInput"),
   detailCreatedText: document.getElementById("detailCreatedText"),
   detailDeleteBtn: document.getElementById("detailDeleteBtn"),
+  appModal: document.getElementById("appModal"),
+  modalCloseBtn: document.getElementById("modalCloseBtn"),
+  modalDoneBtn: document.getElementById("modalDoneBtn"),
+  themeSwatches: document.getElementById("themeSwatches"),
+  modalModeBtn: document.getElementById("modalModeBtn"),
+  modalAutoSaveBtn: document.getElementById("modalAutoSaveBtn"),
+  modalAutoSaveTitle: document.getElementById("modalAutoSaveTitle"),
+  modalAutoSaveDesc: document.getElementById("modalAutoSaveDesc"),
+  modalBackupBtn: document.getElementById("modalBackupBtn"),
+  modalRestoreBtn: document.getElementById("modalRestoreBtn"),
+  modalExitBtn: document.getElementById("modalExitBtn"),
   toast: document.getElementById("toast")
 };
 
@@ -1172,7 +1539,7 @@ let showCompleted = false;
 let selectedTaskId = null;
 let draft = { myDay: false, dueToday: false, important: false };
 
-// State untuk File System Access API (Auto-Save langsung menimpa file)
+// File System Access API State (Auto-Save directly overwrites chosen file)
 let activeFileHandle = null;
 let writeQueue = Promise.resolve();
 let toastTimer = null;
@@ -1191,30 +1558,52 @@ function updateSaveIndicator(statusText) {
     els.saveFileBtn.classList.add("synced");
     els.saveIcon.textContent = "✅";
     els.saveMainLabel.textContent = activeFileHandle.name;
-    els.saveSubLabel.textContent = statusText || "● Auto-Save Aktif";
+    els.saveSubLabel.textContent = statusText || "● Auto-Save Active";
+    els.modalAutoSaveTitle.textContent = `Auto-Saving to "${activeFileHandle.name}"`;
+    els.modalAutoSaveDesc.textContent = "Click to change destination file or folder";
   } else {
     els.saveFileBtn.classList.remove("synced");
     els.saveIcon.textContent = "💾";
-    els.saveMainLabel.textContent = "Simpan ke File";
-    els.saveSubLabel.textContent = "Pilih folder Google Drive / Lokal";
+    els.saveMainLabel.textContent = "Save to File";
+    els.saveSubLabel.textContent = "Select Google Drive / Local folder";
+    els.modalAutoSaveTitle.textContent = "Save & Link Auto-Save File";
+    els.modalAutoSaveDesc.textContent = "Overwrite directly to Google Drive or local folder";
   }
 }
 
 async function writeToConnectedFile() {
   if (!activeFileHandle) return;
-  updateSaveIndicator("Menyimpan...");
+  updateSaveIndicator("Saving...");
   writeQueue = writeQueue.then(async () => {
     try {
       const writable = await activeFileHandle.createWritable();
       await writable.write(JSON.stringify(state, null, 2));
       await writable.close();
-      const timeStr = new Intl.DateTimeFormat("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(new Date());
-      updateSaveIndicator(`● Tersimpan ${timeStr}`);
+      const timeStr = new Intl.DateTimeFormat("en-US", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      }).format(new Date());
+      updateSaveIndicator(`● Saved ${timeStr}`);
     } catch (err) {
-      console.warn("Gagal auto-save ke file:", err);
-      updateSaveIndicator("⚠ Klik untuk hubungkan ulang");
+      console.warn("Auto-save write failed:", err);
+      updateSaveIndicator("⚠ Click to reconnect file");
     }
   });
+}
+
+function downloadBackupSnapshot() {
+  const dateStamp = todayIso();
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `todo-backup-${dateStamp}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  showToast(`Backup downloaded: todo-backup-${dateStamp}.json`);
 }
 
 async function handleSaveToFileClick() {
@@ -1223,36 +1612,26 @@ async function handleSaveToFileClick() {
       const handle = await window.showSaveFilePicker({
         suggestedName: "todo-data.json",
         types: [{
-          description: "To Do Backup JSON",
+          description: "To Do Data JSON",
           accept: { "application/json": [".json"] }
         }]
       });
       activeFileHandle = handle;
       await writeToConnectedFile();
-      showToast(`Auto-Save aktif ke "${handle.name}"`);
+      showToast(`Auto-Save linked to "${handle.name}"`);
     } catch (err) {
       if (err.name !== "AbortError") {
-        showToast("Gagal memilih lokasi penyimpanan.");
+        showToast("Could not select save location.");
       }
     }
   } else {
-    // Fallback untuk browser (seperti Safari iPad) yang belum mendukung showSaveFilePicker
-    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "todo-data.json";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-    showToast("File diunduh (pilih Simpan ke Google Drive di menu unduhan).");
+    downloadBackupSnapshot();
   }
 }
 
 function applyImportedState(parsed) {
   if (!parsed || !Array.isArray(parsed.tasks)) {
-    showToast("Format file tidak valid.");
+    showToast("Invalid backup file format.");
     return false;
   }
   state = {
@@ -1269,7 +1648,8 @@ function applyImportedState(parsed) {
     })),
     lists: Array.isArray(parsed.lists) && parsed.lists.length ? parsed.lists : [{ id: "tasks", name: "Tasks", color: "#2564cf" }],
     view: typeof parsed.view === "string" ? parsed.view : "myday",
-    dark: Boolean(parsed.dark)
+    dark: Boolean(parsed.dark),
+    accentColor: parsed.accentColor || "#2564cf"
   };
   selectedTaskId = null;
   applyTheme();
@@ -1284,7 +1664,7 @@ async function handleOpenFileClick() {
     try {
       const [handle] = await window.showOpenFilePicker({
         types: [{
-          description: "To Do Backup JSON",
+          description: "To Do Data JSON",
           accept: { "application/json": [".json"] }
         }],
         multiple: false
@@ -1294,12 +1674,12 @@ async function handleOpenFileClick() {
       const parsed = JSON.parse(text);
       if (applyImportedState(parsed)) {
         activeFileHandle = handle;
-        updateSaveIndicator("● Auto-Save Aktif");
-        showToast(`Dimuat & Auto-Save terhubung ke "${handle.name}"`);
+        updateSaveIndicator("● Auto-Save Active");
+        showToast(`Loaded & Auto-Save linked to "${handle.name}"`);
       }
     } catch (err) {
       if (err.name !== "AbortError") {
-        showToast("Gagal membuka file.");
+        showToast("Failed to open file.");
       }
     }
   } else {
@@ -1314,10 +1694,10 @@ els.fallbackFileInput.addEventListener("change", async e => {
     const text = await file.text();
     const parsed = JSON.parse(text);
     if (applyImportedState(parsed)) {
-      showToast(`Data berhasil dimuat dari "${file.name}"`);
+      showToast(`Restored backup from "${file.name}"`);
     }
   } catch (_) {
-    showToast("File JSON rusak atau tidak valid.");
+    showToast("Corrupted or invalid JSON file.");
   }
   els.fallbackFileInput.value = "";
 });
@@ -1365,18 +1745,18 @@ function defaultState() {
     tasks: [
       {
         id: uid(),
-        title: "Tinjau target kerja minggu ini",
+        title: "Review weekly goals and project milestones",
         completed: false,
         important: true,
         myDay: true,
         dueDate: todayIso(),
-        note: "Periksa prioritas utama dan jadwal harian.",
+        note: "Check key deliverables and schedule priorities.",
         listId: "tasks",
         createdAt: Date.now() - 2000
       },
       {
         id: uid(),
-        title: "Klik 'Simpan ke File' di sidebar untuk mengaktifkan Auto-Save Google Drive",
+        title: "Swipe right to complete, or swipe left to add/remove from My Day",
         completed: false,
         important: false,
         myDay: true,
@@ -1390,7 +1770,8 @@ function defaultState() {
       { id: "tasks", name: "Tasks", color: "#2564cf" }
     ],
     view: "myday",
-    dark: false
+    dark: false,
+    accentColor: "#2564cf"
   };
 }
 
@@ -1414,12 +1795,13 @@ function loadState() {
           })),
           lists: Array.isArray(p.lists) && p.lists.length ? p.lists : [{ id: "tasks", name: "Tasks", color: "#2564cf" }],
           view: typeof p.view === "string" ? p.view : "myday",
-          dark: Boolean(p.dark)
+          dark: Boolean(p.dark),
+          accentColor: p.accentColor || "#2564cf"
         };
       }
     }
   } catch (e) {
-    console.warn("Gagal memuat data:", e);
+    console.warn("Failed to load state:", e);
   }
   return defaultState();
 }
@@ -1430,7 +1812,7 @@ function saveState() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch (e) {
-    console.warn("Gagal menyimpan ke localStorage:", e);
+    console.warn("Failed to save to localStorage:", e);
   }
   if (activeFileHandle) {
     writeToConnectedFile();
@@ -1453,10 +1835,10 @@ function tasksForView(viewId) {
 function formatDueDate(iso) {
   if (!iso) return null;
   const today = todayIso();
-  if (iso === today) return { label: "Hari ini", status: "today" };
+  if (iso === today) return { label: "Today", status: "today" };
   const [y, m, d] = iso.split("-").map(Number);
   const dateObj = new Date(y, m - 1, d);
-  const formatted = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short" }).format(dateObj);
+  const formatted = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" }).format(dateObj);
   return {
     label: formatted,
     status: iso < today ? "overdue" : "upcoming"
@@ -1472,9 +1854,9 @@ function syncBackdrop() {
 function renderNav() {
   const smartViews = [
     { id: "myday", label: "My Day", icon: "☀️", count: state.tasks.filter(t => t.myDay && !t.completed).length },
-    { id: "important", label: "Penting", icon: "★", count: state.tasks.filter(t => t.important && !t.completed).length },
-    { id: "planned", label: "Terencana", icon: "📅", count: state.tasks.filter(t => t.dueDate && !t.completed).length },
-    { id: "all", label: "Semua", icon: "∞", count: state.tasks.filter(t => !t.completed).length },
+    { id: "important", label: "Important", icon: "★", count: state.tasks.filter(t => t.important && !t.completed).length },
+    { id: "planned", label: "Planned", icon: "📅", count: state.tasks.filter(t => t.dueDate && !t.completed).length },
+    { id: "all", label: "All", icon: "∞", count: state.tasks.filter(t => !t.completed).length },
     { id: "tasks", label: "Tasks", icon: "🏠", count: state.tasks.filter(t => t.listId === "tasks" && !t.completed).length }
   ];
 
@@ -1504,36 +1886,36 @@ function renderNav() {
 }
 
 function renderHeader() {
-  const dateText = new Intl.DateTimeFormat("id-ID", {
+  const dateText = new Intl.DateTimeFormat("en-US", {
     weekday: "long",
-    day: "numeric",
-    month: "long"
+    month: "long",
+    day: "numeric"
   }).format(new Date());
 
   let title = "My Day";
   let subtitle = dateText;
-  let accent = "#2564cf";
+  let accent = state.accentColor || "#2564cf";
   let isCustom = false;
 
   if (state.view === "important") {
-    title = "Penting";
-    subtitle = "Tugas yang diprioritaskan";
+    title = "Important";
+    subtitle = "Prioritized tasks";
     accent = "#db2777";
   } else if (state.view === "planned") {
-    title = "Terencana";
-    subtitle = "Tugas dengan tenggat waktu";
+    title = "Planned";
+    subtitle = "Tasks with due dates";
     accent = "#0d9488";
   } else if (state.view === "all") {
-    title = "Semua";
-    subtitle = "Seluruh tugas dari semua daftar";
+    title = "All";
+    subtitle = "All tasks across every list";
   } else if (state.view === "tasks") {
     title = "Tasks";
-    subtitle = "Daftar tugas utama";
+    subtitle = "Default task list";
   } else if (state.view.startsWith("list:")) {
     const id = state.view.slice(5);
     const list = state.lists.find(l => l.id === id);
-    title = list ? list.name : "Daftar";
-    subtitle = "Daftar kustom";
+    title = list ? list.name : "List";
+    subtitle = "Custom list";
     accent = list ? list.color : accent;
     isCustom = Boolean(list);
   }
@@ -1559,24 +1941,29 @@ function taskCardHtml(t) {
     metaParts.push(`<span class="meta-pill ${due.status}">📅 ${escapeHtml(due.label)}</span>`);
   }
   if (t.note && t.note.trim()) {
-    metaParts.push(`<span class="meta-pill">📝 Catatan</span>`);
+    metaParts.push(`<span class="meta-pill">📝 Note</span>`);
   }
 
   return `
     <li class="task-row" data-id="${escapeHtml(t.id)}">
       <div class="swipe-under" aria-hidden="true">
-        <span class="label-delete">Hapus</span>
-        <span class="label-complete">Selesai</span>
+        <span class="label-complete">✓ Complete</span>
+        <span class="label-myday">${t.myDay ? "☀️ Remove My Day" : "☀️ Add to My Day"}</span>
       </div>
       <div class="task-card ${t.completed ? "done" : ""} ${selectedTaskId === t.id ? "selected" : ""}">
-        <button class="check-btn" type="button" data-action="toggle" aria-label="${t.completed ? "Tandai belum selesai" : "Tandai selesai"}">✓</button>
+        <button class="check-btn" type="button" data-action="toggle" aria-label="${t.completed ? "Mark incomplete" : "Mark complete"}">✓</button>
         <div class="task-body">
           <span class="task-title">${escapeHtml(t.title)}</span>
           <div class="task-submeta">${metaParts.join("")}</div>
         </div>
-        <button class="star-btn ${t.important ? "on" : ""}" type="button" data-action="important" aria-label="Tandai penting">
-          ${t.important ? "★" : "☆"}
-        </button>
+        <div class="card-actions">
+          <button class="mini-action-btn ${t.important ? "on" : ""}" type="button" data-action="important" title="Mark important" aria-label="Mark important">
+            ${t.important ? "★" : "☆"}
+          </button>
+          <button class="mini-action-btn delete-btn" type="button" data-action="delete" title="Delete task" aria-label="Delete task">
+            🗑
+          </button>
+        </div>
       </div>
     </li>
   `;
@@ -1594,7 +1981,7 @@ function renderTasks() {
 
   if (completed.length > 0) {
     els.completedSection.hidden = false;
-    els.completedLabel.textContent = `Selesai (${completed.length})`;
+    els.completedLabel.textContent = `Completed (${completed.length})`;
     els.completedToggle.setAttribute("aria-expanded", String(showCompleted));
     els.completedList.hidden = !showCompleted;
     els.completedList.innerHTML = showCompleted ? completed.map(taskCardHtml).join("") : "";
@@ -1608,12 +1995,12 @@ function renderTasks() {
 
   if (isEmpty) {
     const copy = {
-      myday: ["Fokus pada hari Anda", "Selesaikan hal penting dengan My Day, daftar harian Anda."],
-      important: ["Belum ada tugas penting", "Beri tanda bintang pada tugas untuk memprioritaskannya."],
-      planned: ["Belum ada tugas terencana", "Tugas yang memiliki tenggat waktu akan muncul di sini."],
-      all: ["Semua tugas beres", "Tambahkan tugas baru di atas untuk mulai mengatur pekerjaan."],
-      tasks: ["Belum ada tugas", "Catat tugas di sini atau kelompokkan ke daftar kustom."]
-    }[state.view] || ["Daftar masih kosong", "Tambahkan tugas di atas untuk memulai."];
+      myday: ["Focus on your day", "Get things done with My Day, a list that refreshes every day."],
+      important: ["No important tasks", "Star tasks to prioritize what matters most."],
+      planned: ["No planned tasks", "Tasks with due dates appear here automatically."],
+      all: ["All caught up", "Add a task above to start organizing your work."],
+      tasks: ["No tasks yet", "Capture tasks here or organize them into custom lists."]
+    }[state.view] || ["Empty list", "Add a task above to get started."];
 
     els.emptyTitle.textContent = copy[0];
     els.emptyDesc.textContent = copy[1];
@@ -1644,7 +2031,7 @@ function renderDetailPane() {
   els.detailStarBtn.classList.toggle("on", task.important);
 
   els.detailMyDayBtn.classList.toggle("active", task.myDay);
-  els.detailMyDayText.textContent = task.myDay ? "Sudah di My Day" : "Tambahkan ke My Day";
+  els.detailMyDayText.textContent = task.myDay ? "Added to My Day" : "Add to My Day";
 
   els.detailDueInput.value = task.dueDate || "";
 
@@ -1656,8 +2043,19 @@ function renderDetailPane() {
     els.detailNoteInput.value = task.note || "";
   }
 
-  const created = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", year: "numeric" }).format(new Date(task.createdAt));
-  els.detailCreatedText.textContent = `Dibuat ${created}`;
+  const created = new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric"
+  }).format(new Date(task.createdAt));
+  els.detailCreatedText.textContent = `Created ${created}`;
+}
+
+function renderThemeSwatches() {
+  els.themeSwatches.innerHTML = THEME_COLORS.map(c => {
+    const isActive = (state.accentColor || "#2564cf").toLowerCase() === c.hex.toLowerCase();
+    return `<button class="swatch-btn ${isActive ? "active" : ""}" type="button" data-accent="${c.hex}" style="background:${c.hex}" title="${c.name}" aria-label="${c.name}">${isActive ? "✓" : ""}</button>`;
+  }).join("");
 }
 
 function render() {
@@ -1665,11 +2063,15 @@ function render() {
   renderHeader();
   renderTasks();
   renderDetailPane();
+  renderThemeSwatches();
 }
 
 function applyTheme() {
+  const accent = state.accentColor || "#2564cf";
+  document.documentElement.style.setProperty("--primary", accent);
   document.body.classList.toggle("dark", state.dark);
   els.themeBtn.textContent = state.dark ? "☀️" : "🌙";
+  els.modalModeBtn.textContent = state.dark ? "☀️ Light Mode" : "🌙 Dark Mode";
   els.themeMeta.setAttribute("content", state.dark ? "#111827" : "#f3f4f6");
 }
 
@@ -1721,6 +2123,15 @@ function toggleComplete(id) {
   render();
 }
 
+function toggleMyDay(id) {
+  const t = state.tasks.find(x => x.id === id);
+  if (!t) return;
+  t.myDay = !t.myDay;
+  saveState();
+  render();
+  showToast(t.myDay ? "Added to My Day ☀️" : "Removed from My Day");
+}
+
 function toggleImportant(id) {
   const t = state.tasks.find(x => x.id === id);
   if (!t) return;
@@ -1744,6 +2155,7 @@ function deleteTask(id) {
     state.tasks = state.tasks.filter(x => x.id !== id);
     saveState();
     render();
+    showToast("Task deleted");
   }, 180);
 }
 
@@ -1757,7 +2169,75 @@ function closeSidebar() {
   syncBackdrop();
 }
 
+function openAppModal() {
+  renderThemeSwatches();
+  updateSaveIndicator();
+  els.appModal.hidden = false;
+  closeSidebar();
+}
+
+function closeAppModal() {
+  els.appModal.hidden = true;
+}
+
 /* Event Listeners */
+els.brandMenuBtn.addEventListener("click", openAppModal);
+els.modalCloseBtn.addEventListener("click", closeAppModal);
+els.modalDoneBtn.addEventListener("click", closeAppModal);
+
+els.appModal.addEventListener("click", e => {
+  if (e.target === els.appModal) closeAppModal();
+});
+
+els.themeSwatches.addEventListener("click", e => {
+  const btn = e.target.closest("button[data-accent]");
+  if (!btn) return;
+  state.accentColor = btn.dataset.accent;
+  applyTheme();
+  saveState();
+  render();
+});
+
+els.modalModeBtn.addEventListener("click", () => {
+  state.dark = !state.dark;
+  applyTheme();
+  saveState();
+});
+
+els.modalAutoSaveBtn.addEventListener("click", () => {
+  closeAppModal();
+  handleSaveToFileClick();
+});
+
+els.modalBackupBtn.addEventListener("click", () => {
+  downloadBackupSnapshot();
+});
+
+els.modalRestoreBtn.addEventListener("click", () => {
+  closeAppModal();
+  handleOpenFileClick();
+});
+
+els.modalExitBtn.addEventListener("click", () => {
+  closeAppModal();
+  window.open("", "_self");
+  window.close();
+  setTimeout(() => {
+    if (!window.closed) {
+      document.body.innerHTML = `
+        <div class="exit-screen">
+          <div class="exit-screen-card">
+            <div class="brand-mark" style="margin:0 auto 14px;width:44px;height:44px;font-size:20px;">✓</div>
+            <h2 style="margin:0 0 8px;">To Do PWA Closed</h2>
+            <p style="color:var(--muted);margin:0 0 20px;font-size:13.5px;">Your tasks are safely stored. You may close this browser tab or reopen the app below.</p>
+            <button class="btn-primary" type="button" onclick="location.reload()">Reopen To Do PWA</button>
+          </div>
+        </div>
+      `;
+    }
+  }, 250);
+});
+
 els.saveFileBtn.addEventListener("click", handleSaveToFileClick);
 els.openFileBtn.addEventListener("click", handleOpenFileClick);
 
@@ -1797,8 +2277,10 @@ function handleTaskContainerClick(e) {
 
   if (actionBtn) {
     e.stopPropagation();
-    if (actionBtn.dataset.action === "toggle") toggleComplete(id);
-    if (actionBtn.dataset.action === "important") toggleImportant(id);
+    const action = actionBtn.dataset.action;
+    if (action === "toggle") toggleComplete(id);
+    if (action === "important") toggleImportant(id);
+    if (action === "delete") deleteTask(id);
     return;
   }
 
@@ -1814,7 +2296,7 @@ els.completedToggle.addEventListener("click", () => {
   renderTasks();
 });
 
-/* Swipe Gestures */
+/* Swipe Gestures: Right = Complete, Left = Toggle My Day */
 function setupSwipe(container) {
   container.addEventListener("pointerdown", e => {
     const card = e.target.closest(".task-card");
@@ -1865,7 +2347,7 @@ function setupSwipe(container) {
 
     if (!current.active) return;
     if (current.dx > 85) toggleComplete(current.id);
-    else if (current.dx < -85) deleteTask(current.id);
+    else if (current.dx < -85) toggleMyDay(current.id);
   };
 
   container.addEventListener("pointerup", endSwipe);
@@ -1875,7 +2357,7 @@ function setupSwipe(container) {
 setupSwipe(els.taskList);
 setupSwipe(els.completedList);
 
-/* Navigasi & Daftar Kustom */
+/* Navigation & Custom Lists */
 els.nav.addEventListener("click", e => {
   const btn = e.target.closest("button[data-view]");
   if (!btn) return;
@@ -1931,7 +2413,7 @@ els.deleteListBtn.addEventListener("click", () => {
   render();
 });
 
-/* Kontrol Panel Detail */
+/* Detail Drawer Controls */
 els.detailCloseBtn.addEventListener("click", () => {
   selectedTaskId = null;
   render();
@@ -1964,11 +2446,7 @@ els.detailTitleInput.addEventListener("blur", () => {
 });
 
 els.detailMyDayBtn.addEventListener("click", () => {
-  const task = state.tasks.find(t => t.id === selectedTaskId);
-  if (!task) return;
-  task.myDay = !task.myDay;
-  saveState();
-  render();
+  if (selectedTaskId) toggleMyDay(selectedTaskId);
 });
 
 els.detailDueInput.addEventListener("change", () => {
@@ -1999,7 +2477,7 @@ els.detailDeleteBtn.addEventListener("click", () => {
   if (selectedTaskId) deleteTask(selectedTaskId);
 });
 
-/* Tema & Drawer Mobile */
+/* Theme & Mobile Drawer */
 els.themeBtn.addEventListener("click", () => {
   state.dark = !state.dark;
   applyTheme();
@@ -2019,6 +2497,10 @@ window.addEventListener("resize", syncBackdrop);
 
 document.addEventListener("keydown", e => {
   if (e.key === "Escape") {
+    if (!els.appModal.hidden) {
+      closeAppModal();
+      return;
+    }
     if (selectedTaskId) {
       selectedTaskId = null;
       render();
