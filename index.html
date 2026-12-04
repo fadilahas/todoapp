@@ -267,6 +267,18 @@ button{font-family:inherit}
     <div id="navSmart"></div>
     <div class="side-head">Lists <button id="addListBtn" aria-label="Add list">+</button></div>
     <div id="navLists"></div>
+
+    <!-- BACKUP SECTION -->
+    <div class="side-head">Backup <button id="backupHelpBtn" aria-label="Help" style="font-size:14px">?</button></div>
+    <button class="nav-item" id="exportBackupBtn">
+      <span class="ni-icon">📤</span>
+      <span class="ni-name">Export backup</span>
+    </button>
+    <button class="nav-item" id="importMsTodoBtn">
+      <span class="ni-icon">📥</span>
+      <span class="ni-name">Import from Microsoft To Do</span>
+    </button>
+    <input type="file" id="importFileInput" accept=".json,application/json" hidden>
   </aside>
 
   <div class="overlay" id="overlay"></div>
@@ -1058,6 +1070,149 @@ function toast(msg){
 
 $('#imgClose').onclick = () => $('#imgModal').classList.remove('show');
 $('#imgModal').onclick = e => { if(e.target.id === 'imgModal') $('#imgModal').classList.remove('show'); };
+
+/* ============================================================
+   BACKUP — EXPORT & IMPORT
+============================================================ */
+
+/* ---- Export full backup ---- */
+$('#exportBackupBtn').onclick = () => {
+  const data = JSON.parse(JSON.stringify(state));
+  // strip transient fields that don't need backing up
+  data.tasks = data.tasks.map(t => {
+    const { reminderFired, ...rest } = t;
+    return rest;
+  });
+
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const stamp = new Date().toISOString().slice(0, 10);
+  a.href = url;
+  a.download = `mytodo-backup-${stamp}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  toast('✅ Backup downloaded');
+  closeSidebar();
+};
+
+/* ---- Import from Microsoft To Do ---- */
+$('#importMsTodoBtn').onclick = () => {
+  $('#importFileInput').click();
+};
+
+$('#backupHelpBtn').onclick = () => {
+  alert(
+    'How to export from Microsoft To Do:\n\n' +
+    '1. Go to graph.microsoft.com/graph-explorer\n' +
+    '2. Sign in with the same Microsoft account.\n' +
+    '3. Run this query:\n' +
+    '   https://graph.microsoft.com/v1.0/me/todo/lists?$expand=tasks\n' +
+    '4. Download the JSON result.\n' +
+    '5. Come back here and tap "Import from Microsoft To Do".\n\n' +
+    'Your lists, tasks, steps, notes, due dates and importance will be imported.'
+  );
+};
+
+$('#importFileInput').addEventListener('change', async e => {
+  const file = e.target.files[0];
+  if(!file) return;
+
+  let raw;
+  try {
+    raw = JSON.parse(await file.text());
+  } catch(err){
+    toast('❌ That is not a valid JSON file');
+    e.target.value = '';
+    return;
+  }
+
+  // Microsoft Graph may wrap lists in { value: [...] } or return a plain array
+  const lists = Array.isArray(raw) ? raw
+              : Array.isArray(raw.value) ? raw.value
+              : null;
+
+  if(!lists){
+    toast('❌ Could not find lists in this file');
+    e.target.value = '';
+    return;
+  }
+
+  let importedLists = 0, importedTasks = 0;
+
+  lists.forEach(listRaw => {
+    if(!listRaw || !listRaw.displayName) return;
+
+    // create or reuse a list with this display name
+    let list = state.lists.find(l => l.name === listRaw.displayName);
+    if(!list){
+      const usedColors = state.lists.map(l => l.color);
+      const color = COLORS.find(c => !usedColors.includes(c))
+                 || COLORS[state.lists.length % COLORS.length];
+      list = { id: uid(), name: listRaw.displayName, color };
+      state.lists.push(list);
+    }
+    importedLists++;
+
+    const tasksRaw = listRaw.tasks || listRaw.value || [];
+    tasksRaw.forEach(tRaw => {
+      if(!tRaw || !tRaw.title) return;
+
+      // map Microsoft Graph fields → our fields
+      const steps = (tRaw.checklistItems || []).map(ci => ({
+        id: uid(),
+        title: ci.displayName || ci.title || '',
+        done: !!ci.isChecked
+      })).filter(s => s.title);
+
+      const due = tRaw.dueDateTime?.dateTime
+                ? tRaw.dueDateTime.dateTime.slice(0, 10)
+                : null;
+
+      const reminder = tRaw.reminderDateTime?.dateTime
+                     ? tRaw.reminderDateTime.dateTime.slice(0, 16)
+                     : null;
+
+      const notes = tRaw.body?.content || '';
+
+      const task = {
+        id: uid(),
+        listId: list.id,
+        title: tRaw.title,
+        done: tRaw.status === 'completed',
+        important: tRaw.importance === 'high',
+        myDay: false,
+        due,
+        reminder,
+        reminderFired: false,
+        notes,
+        steps,
+        attachments: [],
+        order: nextOrder(),
+        createdAt: tRaw.createdDateTime
+          ? new Date(tRaw.createdDateTime).getTime()
+          : Date.now()
+      };
+
+      state.tasks.push(task);
+      importedTasks++;
+    });
+  });
+
+  if(!importedLists && !importedTasks){
+    toast('⚠️ No lists or tasks found in that file');
+    e.target.value = '';
+    return;
+  }
+
+  save();
+  render();
+  closeSidebar();
+  toast(`✅ Imported ${importedTasks} task${importedTasks===1?'':'s'} across ${importedLists} list${importedLists===1?'':'s'}`);
+  e.target.value = '';
+});
 
 /* ============================================================
    SERVICE WORKER + INSTALL
