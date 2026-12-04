@@ -1,15 +1,25 @@
 {
   "name": "My To Do",
   "short_name": "To Do",
-  "description": "A Microsoft To Do–style task manager with lists, steps, reminders and attachments.",
-  "start_url": "./index.html",
+  "description": "A task manager with lists, steps, reminders and attachments.",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
   "background_color": "#1b1a19",
   "theme_color": "#0078d4",
   "icons": [
-    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
-    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
   ]
 }
