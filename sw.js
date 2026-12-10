@@ -1,4 +1,4 @@
-/* Cloning Todo — Service Worker (v4.3.3)
+/* Cloning Todo — Service Worker (v4.3.4)
  *
  * Strategy
  *  - Install  : precache the app shell, each file individually so a single
@@ -11,7 +11,7 @@
  * Bump SW_VERSION whenever index.html changes so clients pick it up.
  */
 
-const SW_VERSION = "4.3.3";
+const SW_VERSION = "4.3.4";
 const CACHE_PREFIX = "cloning-todo-";
 const CACHE_NAME = `${CACHE_PREFIX}v${SW_VERSION}`;
 const NAV_TIMEOUT_MS = 3500;
@@ -20,11 +20,17 @@ const SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./icons/icon.svg",
-  "./icons/icon-maskable.svg",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png",
-  "./icons/icon-maskable-512.png"
+  "./manifest.json",
+  "./site.webmanifest",
+  "./icon.svg",
+  "./icon-maskable.svg",
+  "./apple-touch-icon.png",
+  "./favicon-16x16.png",
+  "./favicon-32x32.png",
+  "./favicon-48x48.png",
+  "./favicon-96x96.png",
+  "./favicon-192x192.png",
+  "./favicon-512x512.png"
 ];
 
 const scopeUrl = rel => new URL(rel, self.registration.scope).href;
